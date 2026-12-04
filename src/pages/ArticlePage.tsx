@@ -80,6 +80,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
 }) {
     const dispatch = useDispatch<AppDispatch>()
     const user = useSelector((state: RootState) => state.auth.user)
+    const userId = user?.id ?? null
     const navigate = useNavigate()
     const [shouldRedirectLogin, setShouldRedirectLogin] = useState(false)
     const [article, setArticle] = useState<ArticleDetail | null>(null)
@@ -140,10 +141,10 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
                 setArticle(detail)
 
                 try {
-                    recordArticleView({
-                        sourceUrl: sourceUrl,
+                    recordArticleView(userId, {
+                        sourceUrl,
                         title: detail.title,
-                        description: detail.description
+                        description: detail.description,
                     })
                 } catch (storageError) {
                     console.error(
@@ -170,7 +171,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
         return () => {
             ignore = true
         }
-    }, [sourceUrl, sourceError, retryCount])
+    }, [sourceUrl, sourceError, retryCount, userId])
 
     useEffect(() => {
         if (saveMessage === '') {

@@ -55,15 +55,13 @@ export default function PersonalPage() {
         (state: RootState) => state.savedArticles.items
     )
 
-    const [historyArticles, setHistoryArticles] = useState<PersonalArticle[]>(
-        () => getReadingHistory()
-    )
+    const historyArticles = user ? getReadingHistory(user.id) : []
 
     const [message, setMessage] = useState('')
 
     function handleChangeTab(nextTab: PersonalTab) {
         setActiveTab(nextTab)
-        setHistoryArticles(getReadingHistory())
+
         setMessage('')
     }
 

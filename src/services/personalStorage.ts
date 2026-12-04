@@ -124,8 +124,12 @@ export function removeSavedArticle(userId: number, sourceUrl: string): void {
     )
 }
 
-export function getReadingHistory(): PersonalArticle[] {
-    return readArticles(HISTORY_KEY)
+function readingHistoryKey(userId: number | null): string {
+    return `${HISTORY_KEY}:${userId ?? 'guest'}`
+}
+
+export function getReadingHistory(userId: number | null): PersonalArticle[] {
+    return readArticles(readingHistoryKey(userId))
 }
 
 const READING_PROGRESS_PREFIX = 'goc-tin-reading-progress:'
@@ -198,22 +202,24 @@ export function getReadingMark(sourceUrl: string): ReadingMark | null {
     }
 }
 
-export function recordArticleView(article: ArticleInformation): void {
-    const previousHistory = getReadingHistory()
-
-    const remainingHistory = previousHistory.filter((item) => {
-        return item.sourceUrl !== article.sourceUrl
-    })
+export function recordArticleView(
+    userId: number | null,
+    article: ArticleInformation,
+): void {
+    const previousHistory = getReadingHistory(userId)
+    const remainingHistory = previousHistory.filter(
+        (item) => item.sourceUrl !== article.sourceUrl,
+    )
 
     const recentlyViewed: PersonalArticle = {
         sourceUrl: article.sourceUrl,
         title: article.title,
         description: article.description,
-        timestamp: Date.now()
+        timestamp: Date.now(),
     }
 
     window.localStorage.setItem(
-        HISTORY_KEY,
-        JSON.stringify([recentlyViewed, ...remainingHistory])
+        readingHistoryKey(userId),
+        JSON.stringify([recentlyViewed, ...remainingHistory]),
     )
 }
