@@ -134,20 +134,28 @@ export function getReadingHistory(userId: number | null): PersonalArticle[] {
 
 const READING_PROGRESS_PREFIX = 'goc-tin-reading-progress:'
 
-export function saveReadingProgress(sourceUrl: string, percent: number): void {
+function articleReadingKey(
+    prefix: string,
+    userId: number | null,
+    sourceUrl: string,
+): string {
+    return `${prefix}${userId ?? 'guest'}:${sourceUrl}`
+}
+
+export function saveReadingProgress(userId: number | null,sourceUrl: string, percent: number): void {
     try {
         window.localStorage.setItem(
-            READING_PROGRESS_PREFIX + sourceUrl,
-            String(percent)
+            articleReadingKey(READING_PROGRESS_PREFIX, userId, sourceUrl),
+            String(percent),
         )
     } catch {
     }
 }
 
-export function getReadingProgress(sourceUrl: string): number | null {
+export function getReadingProgress(userId: number | null,sourceUrl: string): number | null {
     try {
         const value = window.localStorage.getItem(
-            READING_PROGRESS_PREFIX + sourceUrl
+            articleReadingKey(READING_PROGRESS_PREFIX, userId, sourceUrl)
         )
         if (value === null) {
             return null
@@ -169,16 +177,16 @@ export type ReadingMark = {
     paragraphText: string
 }
 
-export function saveReadingMark(sourceUrl: string, mark: ReadingMark): void {
+export function saveReadingMark(userId: number | null,sourceUrl: string, mark: ReadingMark): void {
     localStorage.setItem(
-        READING_MARK_PREFIX + sourceUrl,
+        articleReadingKey(READING_MARK_PREFIX, userId, sourceUrl),
         JSON.stringify(mark)
     )
 }
 
-export function getReadingMark(sourceUrl: string): ReadingMark | null {
+export function getReadingMark(userId: number | null,sourceUrl: string): ReadingMark | null {
     try {
-        const raw = localStorage.getItem(READING_MARK_PREFIX + sourceUrl)
+        const raw = localStorage.getItem(articleReadingKey(READING_MARK_PREFIX, userId, sourceUrl))
         if (raw === null) return null
 
         const mark = JSON.parse(raw) as Partial<ReadingMark> | null

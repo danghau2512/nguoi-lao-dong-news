@@ -41,6 +41,8 @@ const fontSizeLabels: Record<number, string> = {
 
 export default function ArticlePage() {
     const [searchParams] = useSearchParams()
+    const userId = useSelector((state: RootState) => state.auth.user?.id ?? null)
+
 
     const sourceUrl = searchParams.get('url')?.trim() ?? ''
     const shouldResume = searchParams.get('resume') === '1'
@@ -54,7 +56,7 @@ export default function ArticlePage() {
 
     return (
         <ArticleDetailView
-            key={`${sourceUrl}:${shouldResume}`}
+            key={`${userId ?? 'guest'}:${sourceUrl}:${shouldResume}`}
             sourceUrl={sourceUrl}
             shouldResume={shouldResume}
         />
@@ -93,7 +95,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
     const articleContentRef = useRef<HTMLDivElement>(null)
     const hasResumedRef = useRef(false)
 
-    const [readingMark, setReadingMark] = useState(() => getReadingMark(sourceUrl))
+    const [readingMark, setReadingMark] = useState(() => getReadingMark(userId,sourceUrl))
     const [markMessage, setMarkMessage] = useState('')
     const [markButtonPosition, setMarkButtonPosition] = useState<{
         top: number
@@ -280,7 +282,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
             return
         }
 
-        let lastSavedPercent = getReadingProgress(sourceUrl)
+        let lastSavedPercent = getReadingProgress(userId,sourceUrl)
 
         const updateReadingProgress = () => {
             const { top, bottom, height } =
@@ -309,7 +311,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
             lastScrollPercent = percent
 
             if (percent > 0 && percent !== lastSavedPercent) {
-                saveReadingProgress(sourceUrl, percent)
+                saveReadingProgress(userId,sourceUrl, percent)
                 lastSavedPercent = percent
             }
         }
@@ -410,7 +412,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
         }
 
         try {
-            saveReadingMark(sourceUrl, mark)
+            saveReadingMark(userId,sourceUrl, mark)
             setReadingMark(mark)
             selection.removeAllRanges()
             setMarkButtonPosition(null)

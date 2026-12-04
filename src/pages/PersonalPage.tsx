@@ -205,9 +205,8 @@ export default function PersonalPage() {
                     <div className="personal-page-list">
                         {visibleArticles.map((article) => {
                             const readingMark = activeTab === 'history'
-                                ? getReadingMark(article.sourceUrl)
+                                ? getReadingMark(user.id, article.sourceUrl)
                                 : null
-
                             return (
                             <article
                                 key={article.sourceUrl}
