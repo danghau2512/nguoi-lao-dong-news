@@ -1,8 +1,8 @@
-
 import { Suspense, useState } from 'react'
 import type { AuthUser } from '../services/authService'
 import { Outlet } from 'react-router-dom'
 import Header from '../components/Header'
+import LatestNewsTicker from '../components/LatestNewsTicker'
 import Footer from '../components/Footer'
 import RouteLoading from '../components/RouteLoading'
 
@@ -37,11 +37,12 @@ export default function MainLayout() {
 
     return (
         <div className="app-layout">
-            <Header isLoggedIn={user !== null}/>
+            <LatestNewsTicker />
+            <Header isLoggedIn={user !== null} />
 
             <main className="container page-content">
                 <Suspense fallback={<RouteLoading />}>
-                    <Outlet context={{ user, updateUser }}  />
+                    <Outlet context={{ user, updateUser }} />
                 </Suspense>
             </main>
 

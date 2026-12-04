@@ -10,39 +10,6 @@ import { extractSearchKeyword } from '../services/searchAiService'
 import './Header.css'
 import './HeaderProfile.css'
 
-const languages = [
-    {
-        name: 'English',
-        flag: 'gb',
-        url: 'https://news.laodong.vn/'
-    },
-    {
-        name: 'Korean',
-        flag: 'kr',
-        url: 'https://ko.laodong.vn/'
-    },
-    {
-        name: 'French',
-        flag: 'fr',
-        url: 'https://fr.laodong.vn/'
-    },
-    {
-        name: 'Spanish',
-        flag: 'es',
-        url: 'https://es.laodong.vn/'
-    },
-    {
-        name: 'Japanese',
-        flag: 'jp',
-        url: 'https://ja.laodong.vn/'
-    },
-    {
-        name: 'Chinese',
-        flag: 'cn',
-        url: 'https://zh.laodong.vn/'
-    }
-]
-
 type Theme = 'light' | 'dark' | 'sepia'
 
 function getSavedTheme(): Theme {
@@ -187,63 +154,6 @@ export default function Header({ isLoggedIn }: { isLoggedIn: boolean }) {
     return (
         <>
             <header className="news-header">
-                <div className="news-header-topline">
-                    <div className="news-header-container news-header-topline-inner">
-                        <span className="news-header-topline-title">
-                            Tin tức Việt Nam và thế giới
-                        </span>
-
-                        <div
-                            className="news-header-languages"
-                            aria-label="Các phiên bản ngôn ngữ của báo nguồn"
-                        >
-                            <span className="news-header-language-heading">
-                                Ngôn ngữ:
-                            </span>
-
-                            <Link
-                                to="/"
-                                className="news-header-language-link is-current"
-                                aria-label="Tiếng Việt - Trang chủ"
-                            >
-                                <span
-                                    className="fi fi-vn"
-                                    aria-hidden="true"
-                                ></span>
-
-                                <span>Tiếng Việt</span>
-                            </Link>
-
-                            {languages.map((language) => (
-                                <a
-                                    key={language.name}
-                                    href={language.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="news-header-language-link"
-                                    title={
-                                        'Mở phiên bản ' +
-                                        language.name +
-                                        ' của Báo Lao Động'
-                                    }
-                                    aria-label={
-                                        'Mở phiên bản ' +
-                                        language.name +
-                                        ' của Báo Lao Động'
-                                    }
-                                >
-                                    <span
-                                        className={'fi fi-' + language.flag}
-                                        aria-hidden="true"
-                                    ></span>
-
-                                    <span>{language.name}</span>
-                                </a>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
                 <div className="news-header-main">
                     <div className="news-header-container news-header-main-inner">
                         <Link
