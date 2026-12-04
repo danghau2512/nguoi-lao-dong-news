@@ -222,10 +222,13 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
 
             dispatch(
                 toggleSave({
-                    sourceUrl: sourceUrl,
-                    title: article.title,
-                    description: article.description
-                })
+                    userId: user.id,
+                    article: {
+                        sourceUrl,
+                        title: article.title,
+                        description: article.description,
+                    },
+                }),
             )
 
             setSaveMessageType('success')

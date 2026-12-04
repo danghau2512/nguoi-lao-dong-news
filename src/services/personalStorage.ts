@@ -71,61 +71,56 @@ function readArticles(key: string): PersonalArticle[] {
     }
 }
 
-export function getSavedArticles(): PersonalArticle[] {
-    return readArticles(SAVED_KEY)
+function savedArticlesKey(userId: number): string {
+    return `${SAVED_KEY}:${userId}`
 }
 
-export function isArticleSaved(sourceUrl: string): boolean {
-    const savedArticles = getSavedArticles()
-
-    return savedArticles.some((item) => {
-        return item.sourceUrl === sourceUrl
-    })
+export function getSavedArticles(userId: number): PersonalArticle[] {
+    return readArticles(savedArticlesKey(userId))
 }
 
-export function toggleSavedArticle(article: ArticleInformation): boolean {
-    const savedArticles = getSavedArticles()
+export function isArticleSaved(userId: number, sourceUrl: string): boolean {
+    return getSavedArticles(userId).some((item) => item.sourceUrl === sourceUrl)
+}
 
-    const alreadySaved = savedArticles.some((item) => {
-        return item.sourceUrl === article.sourceUrl
-    })
+export function toggleSavedArticle(
+    userId: number,
+    article: ArticleInformation,
+): boolean {
+    const savedArticles = getSavedArticles(userId)
+    const alreadySaved = savedArticles.some((item) => item.sourceUrl === article.sourceUrl)
 
     if (alreadySaved) {
-        const remainingArticles = savedArticles.filter((item) => {
-            return item.sourceUrl !== article.sourceUrl
-        })
-
-        window.localStorage.setItem(
-            SAVED_KEY,
-            JSON.stringify(remainingArticles)
+        const remainingArticles = savedArticles.filter(
+            (item) => item.sourceUrl !== article.sourceUrl,
         )
-
+        window.localStorage.setItem(
+            savedArticlesKey(userId),
+            JSON.stringify(remainingArticles),
+        )
         return false
     }
 
     const newArticle: PersonalArticle = {
-        sourceUrl: article.sourceUrl,
-        title: article.title,
-        description: article.description,
-        timestamp: Date.now()
+        ...article,
+        timestamp: Date.now(),
     }
 
     window.localStorage.setItem(
-        SAVED_KEY,
-        JSON.stringify([newArticle, ...savedArticles])
+        savedArticlesKey(userId),
+        JSON.stringify([newArticle, ...savedArticles]),
     )
-
     return true
 }
 
-export function removeSavedArticle(sourceUrl: string): void {
-    const remainingArticles = getSavedArticles().filter((item) => {
-        return item.sourceUrl !== sourceUrl
-    })
+export function removeSavedArticle(userId: number, sourceUrl: string): void {
+    const remainingArticles = getSavedArticles(userId).filter(
+        (item) => item.sourceUrl !== sourceUrl,
+    )
 
     window.localStorage.setItem(
-        SAVED_KEY,
-        JSON.stringify(remainingArticles)
+        savedArticlesKey(userId),
+        JSON.stringify(remainingArticles),
     )
 }
 

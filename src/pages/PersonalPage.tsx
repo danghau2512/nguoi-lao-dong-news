@@ -68,8 +68,9 @@ export default function PersonalPage() {
     }
 
     function handleRemoveSavedArticle(sourceUrl: string) {
+        if(!user) return
         try {
-            dispatch(removeSaved(sourceUrl))
+            dispatch(removeSaved({userId: user.id, sourceUrl}))
             setMessage('Đã bỏ lưu bài viết thành công!')
         } catch {
             setMessage('Không thể bỏ lưu bài viết.')
