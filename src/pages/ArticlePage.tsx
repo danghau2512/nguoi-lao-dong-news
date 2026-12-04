@@ -100,10 +100,38 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
     } | null>(null)
 
     const contentHtml = article?.contentHtml
-    const articleBodyHtml = useMemo(
-        () => ({ __html: contentHtml ?? '' }),
-        [contentHtml]
-    )
+    const { articleBodyHtml, outline } = useMemo(() => {
+        const doc = new DOMParser().parseFromString(contentHtml ?? '', 'text/html')
+
+        const headings = Array.from(doc.body.querySelectorAll('h2, h3, h4, h5, h6'))
+            .filter((heading) => heading.textContent?.trim())
+
+        const paragraphs = Array.from(doc.body.querySelectorAll('p'))
+            .filter((paragraph) =>
+                !paragraph.closest('figure, blockquote') &&
+                (paragraph.textContent?.trim().length ?? 0) >= 60
+            )
+
+        const count = Math.min(4, paragraphs.length)
+        const targets = headings.length > 0
+            ? headings
+            : Array.from({ length: count }, (_, index) =>
+                paragraphs[Math.floor(index * paragraphs.length / count)]
+            )
+
+        const outline = targets.map((target, index) => {
+            const id = `article-section-${index + 1}`
+            target.id = id
+            target.tabIndex = -1
+
+            return { id, label: target.textContent?.trim() ?? '' }
+        })
+
+        return {
+            articleBodyHtml: { __html: doc.body.innerHTML },
+            outline,
+        }
+    }, [contentHtml])
     const [readingProgress, setReadingProgress] = useState(0)
 
     const { status, audioError, playArticle, pauseArticle, resumeArticle } = useArticleAudio(playbackRate)
@@ -493,6 +521,25 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
     }[toastType]
     return (
         <div className="article-layout">
+            {outline.length > 0 && (
+                <aside className="article-sidebar">
+                    <nav className="article-outline" aria-labelledby="article-outline-title">
+                        <div className="article-outline__header">
+                            <h2 id="article-outline-title">Mục lục bài viết</h2>
+                            <span>{outline.length} mục</span>
+                        </div>
+
+                        <ol>
+                            {outline.map(({ id, label }) => (
+                                <li key={id}>
+                                    <a href={`#${id}`} title={label}>{label}</a>
+                                </li>
+                            ))}
+                        </ol>
+                    </nav>
+                </aside>
+            )}
+
             <article className="article-page">
                 <div
                     className="article-reading-progress"
