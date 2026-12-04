@@ -1,10 +1,10 @@
 .article-comments {
     margin: 32px 0 28px;
     padding-top: 24px;
-    border-top: 1px solid #e2e6eb;
+    border-top: 1px solid var(--theme-border);
     font-size: 16px;
     line-height: 1.5;
-    color: #20252c;
+    color: var(--theme-text);
 }
 
 .article-comments__title {
@@ -40,9 +40,9 @@
     box-sizing: border-box;
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid #ccd2da;
+    border: 1px solid var(--theme-border);
     border-radius: 6px;
-    background: #fff;
+    background: var(--theme-surface);
     color: inherit;
     font: inherit;
 }
@@ -53,9 +53,14 @@
     scroll-margin-top: 100px;
 }
 
+.article-comments__field textarea::placeholder {
+    color: var(--theme-muted);
+    opacity: 1;
+}
+
 .article-comments__field input:focus,
 .article-comments__field textarea:focus {
-    outline: 2px solid #ba3349;
+    outline: 2px solid var(--theme-accent);
     outline-offset: 2px;
 }
 
@@ -91,7 +96,7 @@
     align-items: flex-start;
     gap: 12px;
     padding: 16px 0;
-    border-top: 1px solid #edf0f3;
+    border-top: 1px solid var(--theme-border);
 }
 
 .article-comments__avatar {
@@ -100,8 +105,8 @@
     height: 40px;
     place-items: center;
     border-radius: 50%;
-    background: #eef1f5;
-    color: #465364;
+    background: var(--theme-surface);
+    color: var(--theme-muted);
     font-weight: 600;
 }
 
@@ -119,7 +124,7 @@
 
 .article-comments__meta time,
 .article-comments__empty {
-    color: #596473;
+    color: var(--theme-muted);
     font-size: 14px;
 }
 
@@ -130,7 +135,7 @@
 
 .article-comments__error {
     margin: 0;
-    color: #a12438;
+    color: var(--theme-accent);
 }
 
 .article-comments__identity {
@@ -140,9 +145,9 @@
     justify-content: space-between;
     gap: 10px 16px;
     padding: 10px 14px;
-    border: 1px solid #ccd2da;
+    border: 1px solid var(--theme-border);
     border-radius: 6px;
-    background: #f6f7f9;
+    background: var(--theme-surface);
     font-size: 14px;
 }
 
@@ -160,13 +165,13 @@
     padding: 2px;
     border: 0;
     border-radius: 999px;
-    background: #bfc7d1;
+    background: var(--theme-muted);
     cursor: pointer;
     transition: background-color 0.2s ease;
 }
 
 .article-comments__switch.is-active {
-    background: #ba3349;
+    background: var(--theme-accent);
 }
 
 .article-comments__switch-thumb {
@@ -174,7 +179,7 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--theme-bg);
     transition: transform 0.2s ease;
 }
 
