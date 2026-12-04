@@ -119,12 +119,28 @@
     color: var(--theme-link);
 }
 
+.article-page__content figure {
+    width: 84%;
+    max-width: 960px;
+    margin: 24px auto;
+}
+
 .article-page__content img {
+    display: block;
     max-width: 100%;
     height: auto;
 }
 
+.article-page__content figure img {
+    width: 100%;
+}
+
 .article-page__content figcaption {
+    margin-top: 8px;
+    font-size: 0.85em;
+    font-style: italic;
+    line-height: 1.5;
+    text-align: center;
     color: var(--theme-muted);
 }
 
