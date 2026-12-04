@@ -16,64 +16,6 @@
     margin: 0 auto;
 }
 
-.news-header-topline {
-    background-color: var(--theme-surface);
-    border-bottom: 1px solid var(--theme-border);
-}
-
-.news-header-topline-inner {
-    min-height: 40px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-}
-
-.news-header-topline-title {
-    color: var(--theme-muted);
-    font-size: 12px;
-    white-space: nowrap;
-}
-
-.news-header-languages {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    white-space: nowrap;
-}
-
-.news-header-language-heading {
-    color: var(--theme-muted);
-    font-size: 12px;
-}
-
-.news-header-language-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--theme-muted);
-    font-size: 12px;
-    line-height: 1;
-    text-decoration: none;
-}
-
-.news-header-language-link .fi {
-    display: inline-block;
-    width: 19px;
-    height: 14px;
-    background-size: cover;
-    background-position: center;
-}
-
-.news-header-language-link:hover {
-    color: var(--theme-accent);
-}
-
-.news-header-language-link.is-current {
-    color: var(--theme-accent);
-    font-weight: 700;
-}
-
 .news-header-main {
     background-color: var(--theme-bg);
 }
@@ -385,16 +327,6 @@
     transform: rotate(180deg);
 }
 
-@media (max-width: 1024px) {
-    .news-header-topline-title {
-        display: none;
-    }
-
-    .news-header-topline-inner {
-        justify-content: center;
-    }
-}
-
 @media (max-width: 1199px) {
     .news-header-nav {
         justify-content: space-between;
@@ -439,27 +371,6 @@
 @media (max-width: 767px) {
     .news-header-container {
         width: calc(100% - 28px);
-    }
-
-    .news-header-topline-inner {
-        min-height: 35px;
-    }
-
-    .news-header-topline-title,
-    .news-header-language-heading,
-    .news-header-language-link > span:last-child {
-        display: none;
-    }
-
-    .news-header-languages {
-        width: 100%;
-        justify-content: center;
-        gap: 19px;
-    }
-
-    .news-header-language-link .fi {
-        width: 23px;
-        height: 17px;
     }
 
     .news-header-main-inner {
@@ -515,11 +426,6 @@
 }
 
 @media (max-width: 480px) {
-    .news-header-languages {
-        justify-content: space-between;
-        gap: 7px;
-    }
-
     .news-header-brand-text strong {
         font-size: 25px;
     }

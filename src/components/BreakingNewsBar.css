@@ -1,0 +1,130 @@
+.breaking-news {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    min-height: 54px;
+    padding: 6px 20px;
+    background: #d5001b;
+    color: #fff;
+}
+
+.breaking-news__label,
+.breaking-news__story,
+.breaking-news__actions,
+.breaking-news__dots {
+    display: flex;
+    align-items: center;
+}
+
+.breaking-news__label {
+    gap: 10px;
+    font-size: 1.125rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.breaking-news__story {
+    min-width: 0;
+    gap: 12px;
+}
+
+.breaking-news__title {
+    overflow: hidden;
+    color: inherit;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.breaking-news__title:hover {
+    text-decoration: underline;
+}
+
+.breaking-news__time {
+    flex: none;
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.breaking-news__actions {
+    gap: 8px;
+}
+
+.breaking-news__dot,
+.breaking-news__close {
+    display: grid;
+    place-items: center;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.breaking-news__dot {
+    width: 22px;
+}
+
+.breaking-news__dot::before {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 58%);
+    content: '';
+}
+
+.breaking-news__dot[aria-current='true']::before {
+    width: 17px;
+    background: #fff;
+}
+
+.breaking-news__close {
+    width: 32px;
+}
+
+.breaking-news__dot:hover,
+.breaking-news__close:hover {
+    background: rgb(0 0 0 / 16%);
+}
+
+.breaking-news :is(a, button):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .breaking-news {
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 10px;
+        row-gap: 4px;
+        padding: 6px 14px 10px;
+    }
+
+    .breaking-news__label {
+        font-size: 1rem;
+    }
+
+    .breaking-news__actions {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .breaking-news__story {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .breaking-news__title {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+    }
+}

@@ -1,6 +1,6 @@
-
 import { Link } from 'react-router-dom'
 import { categories } from '../constants/categories'
+import { formatPublishedTime } from '../utils/newsTime'
 import './NewsCard.css'
 type NewsCardProps = {
     id: string
@@ -9,6 +9,7 @@ type NewsCardProps = {
     imageUrl?: string
     categorySlug: string
     sourceUrl?: string
+    publishedAt?: string
 }
 
 export default function NewsCard(props: NewsCardProps) {
@@ -23,6 +24,7 @@ export default function NewsCard(props: NewsCardProps) {
 
     let articlePath = '/bai-viet/' + encodeURIComponent(props.id)
     const sourceUrl = props.sourceUrl?.trim()
+    const publishedTime = props.publishedAt ? formatPublishedTime(props.publishedAt) : null
     if (sourceUrl?.startsWith('https://laodong.vn/') && new URL(sourceUrl).pathname.endsWith('.ldo')) {
         const params = new URLSearchParams({ url: sourceUrl })
         articlePath += '?' + params.toString()
@@ -63,6 +65,12 @@ export default function NewsCard(props: NewsCardProps) {
                 <p className="news-card-description">
                     {props.description}
                 </p>
+
+                {publishedTime && (
+                    <time className="news-card-time" dateTime={publishedTime.dateTime}>
+                        {publishedTime.label}
+                    </time>
+                )}
 
                 {props.sourceUrl !== undefined && props.sourceUrl !== '' && (
                     <a

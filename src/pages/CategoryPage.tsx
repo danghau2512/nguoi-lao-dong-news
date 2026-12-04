@@ -1,8 +1,6 @@
-
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { categories } from '../constants/categories'
-import { rssFeeds } from '../constants/rssFeeds'
 import { useCategoryNews } from '../hooks/useCategoryNews'
 import NewsCard from '../components/NewsCard'
 import NewsStatus from '../components/NewsStatus'
@@ -15,10 +13,8 @@ type CategoryNewsListProps = {
     categorySlug: string
 }
 
-function CategoryNewsList(props: CategoryNewsListProps) {
-    const { articles, status, error, retry } =
-        useCategoryNews(props.categorySlug)
-
+function CategoryNewsList({ categorySlug }: CategoryNewsListProps) {
+    const { articles, status, error, retry } = useCategoryNews(categorySlug)
     const [currentPage, setCurrentPage] = useState(1)
 
     if (status === 'idle' || status === 'loading') {
@@ -26,17 +22,11 @@ function CategoryNewsList(props: CategoryNewsListProps) {
     }
 
     if (status === 'failed') {
-        let errorMessage = 'Không thể tải tin tức.'
-
-        if (error !== null && error.trim() !== '') {
-            errorMessage = error
-        }
-
         return (
             <div className="category-page-error">
                 <NewsStatus
                     type="error"
-                    message={errorMessage}
+                    message={error?.trim() || 'Không thể tải tin tức.'}
                 />
 
                 <div className="category-page-retry">
@@ -48,8 +38,7 @@ function CategoryNewsList(props: CategoryNewsListProps) {
                         <i
                             className="fa-solid fa-rotate-right"
                             aria-hidden="true"
-                        ></i>
-
+                        />
                         Thử lại
                     </button>
                 </div>
@@ -69,31 +58,23 @@ function CategoryNewsList(props: CategoryNewsListProps) {
 
     const totalPages = Math.ceil(articles.length / PAGE_SIZE)
     const validPage = Math.min(currentPage, totalPages)
-
     const startIndex = (validPage - 1) * PAGE_SIZE
     const endIndex = startIndex + PAGE_SIZE
-
-    const currentArticles = articles.slice(
-        startIndex,
-        endIndex
-    )
+    const currentArticles = articles.slice(startIndex, endIndex)
 
     function handlePageChange(page: number) {
         setCurrentPage(page)
 
-        document.querySelector(
-            '.category-page-heading'
-        )?.scrollIntoView({
+        document.querySelector('.category-page-heading')?.scrollIntoView({
             behavior: 'smooth',
-            block: 'start'
+            block: 'start',
         })
     }
 
     return (
         <>
             <p className="category-page-count">
-                Có {articles.length} bài viết.
-                Đang hiển thị {startIndex + 1}–
+                Có {articles.length} bài viết. Đang hiển thị {startIndex + 1}–
                 {Math.min(endIndex, articles.length)}
             </p>
 
@@ -122,10 +103,7 @@ function CategoryNewsList(props: CategoryNewsListProps) {
 
 export default function CategoryPage() {
     const { slug } = useParams<{ slug: string }>()
-
-    const category = categories.find((item) => {
-        return item.slug === slug
-    })
+    const category = categories.find((item) => item.slug === slug)
 
     if (category === undefined) {
         return (
@@ -137,9 +115,7 @@ export default function CategoryPage() {
         )
     }
 
-    const rssFeed = rssFeeds.find((item) => {
-        return item.categorySlug === slug
-    })
+    const categorySourceUrl = `https://laodong.vn/${category.slug}`
 
     return (
         <div className="category-page">
@@ -149,7 +125,7 @@ export default function CategoryPage() {
                 <i
                     className="fa-solid fa-chevron-right"
                     aria-hidden="true"
-                ></i>
+                />
 
                 <span>{category.name}</span>
             </div>
@@ -158,12 +134,12 @@ export default function CategoryPage() {
                 <h1>{category.name}</h1>
 
                 <p>
-                    Danh sách tin tức thuộc chuyên mục {category.name}
+                    Nguồn tin: <a href={categorySourceUrl}>Báo Lao Động</a>
                 </p>
             </div>
 
             <div className="category-page-content">
-                {rssFeed !== undefined ? (
+                {category.hasRss ? (
                     <CategoryNewsList
                         key={category.slug}
                         categorySlug={category.slug}
@@ -172,18 +148,14 @@ export default function CategoryPage() {
                     <div className="category-page-no-feed">
                         <NewsStatus
                             type="empty"
-                            title="Chuyên mục chưa có nguồn RSS"
-                            message={`Chuyên mục ${category.name} hiện chưa được cấu hình nguồn RSS. Bạn có thể xem tin tức tại các chuyên mục đã hỗ trợ.`}
+                            title="Đọc tin tại Báo Lao Động"
+                            message={`Bạn có thể xem các bài mới của chuyên mục ${category.name} trên trang nguồn.`}
                         />
 
                         <div className="category-page-other-links">
-                            <Link to="/chuyen-muc/thoi-su">
-                                Thời sự
-                            </Link>
-
-                            <Link to="/chuyen-muc/kinh-doanh">
-                                Kinh doanh
-                            </Link>
+                            <a href={categorySourceUrl}>
+                                Mở chuyên mục trên Báo Lao Động
+                            </a>
                         </div>
                     </div>
                 )}
