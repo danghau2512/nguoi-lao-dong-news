@@ -9,6 +9,7 @@ const SearchPage = lazy(() => import('./pages/SearchPage'))
 const ArticlePage = lazy(() => import('./pages/ArticlePage'))
 const PersonalPage = lazy(() => import('./pages/PersonalPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
+const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 
 export default function App() {
     return (
@@ -37,6 +38,8 @@ export default function App() {
                 />
 
                 <Route path="dang-nhap" element={<LoginPage />} />
+
+                <Route path="dang-ky" element={<RegisterPage />} />
 
                 <Route
                     path="*"
