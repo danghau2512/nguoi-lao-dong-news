@@ -1,3 +1,22 @@
+@media screen and (min-width: 1024px) {
+    .page-content:has(> .article-layout) {
+        width: calc(100% - 40px);
+    }
+
+    .article-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        gap: 32px;
+    }
+
+    .article-layout > .article-page {
+        grid-column: 1;
+        grid-row: 1;
+        max-width: none;
+        margin: 0;
+        padding-inline: 0;
+    }
+}
 .article-page {
     box-sizing: border-box;
     width: 100%;
@@ -100,6 +119,11 @@
     color: var(--theme-link);
 }
 
+.article-page__content img {
+    max-width: 100%;
+    height: auto;
+}
+
 .article-page__content figcaption {
     color: var(--theme-muted);
 }
@@ -149,11 +173,6 @@
         max-width: none;
         margin: 0;
         padding: 0;
-    }
-
-    .article-page__content img {
-        max-width: 100%;
-        height: auto;
     }
 
     .article-page__content figure {

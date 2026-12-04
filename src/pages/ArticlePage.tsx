@@ -492,147 +492,149 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
         error: CircleAlert,
     }[toastType]
     return (
-        <article className="article-page">
-            <div
-                className="article-reading-progress"
-                role="progressbar"
-                aria-label="Tiến trình đọc bài"
-                aria-valuenow={Math.round(readingProgress)}
-                style={{ width: `${readingProgress}%` }}
-            />
-
-            {toastMessage && (
+        <div className="article-layout">
+            <article className="article-page">
                 <div
-                    className={`article-save-toast article-save-toast-${toastType}`}
-                    role={toastType === 'error' ? 'alert' : 'status'}
-                >
-                    <div className="article-save-toast-icon">
-                        <ToastIcon size={23} aria-hidden="true" />
-                    </div>
-
-                    <div className="article-save-toast-content">
-                        <strong>
-                            {toastType === 'error' ? 'Có lỗi xảy ra' : 'Thông báo'}
-                        </strong>
-                        <p>{toastMessage}</p>
-                    </div>
-
-                    {!isGeneratingAudio && (
-                        <button
-                            type="button"
-                            className="article-save-toast-close"
-                            onClick={handleCloseNotification}
-                            aria-label="Đóng thông báo"
-                        >
-                            <X size={19} aria-hidden="true" />
-                        </button>
-                    )}
-                </div>
-            )}
-
-            <header className="article-page__header">
-                <h1 className="article-page__title">
-                    {article.title}
-                </h1>
-
-                {article.description !== '' ? (
-                    <p className="article-page__description">
-                        {article.description}
-                    </p>
-                ) : null}
-
-                <ArticleToolbar
-                    onFeedback={focusCommentInput}
-                    onPrint={handlePrint}
-                    author={article.author}
-                    publishedAt={article.publishedAt}
-                    readingMinutes={article.readingMinutes}
-                    isSaved={user !== null && isSaved}
-                    onToggleSave={handleToggleSave}
-                    onFontSizeChange={handleFontSizeChange}
-                    onListen={listenControl.onClick}
-                    onAudioSettings={() => setIsAudioSettingsOpen((open) => !open)}
-                    audioSettings={isAudioSettingsOpen && (
-                        <>
-                            <strong>Cài đặt đọc bài</strong>
-
-                            <label>
-                                Giọng đọc
-                                <select value={voice} onChange={(event) => setVoice(event.target.value)}>
-                                    {ARTICLE_AUDIO_VOICES.map(({ id, label }) => (
-                                        <option key={id} value={id}>{label}</option>
-                                    ))}
-                                </select>
-                            </label>
-
-                            <label>
-                                Tốc độ đọc
-                                <select
-                                    value={playbackRate}
-                                    onChange={(event) => setPlaybackRate(Number(event.target.value))}
-                                >
-                                    <option value={0.75}>0,75×</option>
-                                    <option value={1}>1×</option>
-                                    <option value={1.25}>1,25×</option>
-                                    <option value={1.5}>1,5×</option>
-                                </select>
-                            </label>
-
-                            {status !== 'idle' && (
-                                <small>Giọng đã chọn áp dụng từ lượt đọc tiếp theo.</small>
-                            )}
-                        </>
-                    )}
-                    listenLabel={listenControl.label}
+                    className="article-reading-progress"
+                    role="progressbar"
+                    aria-label="Tiến trình đọc bài"
+                    aria-valuenow={Math.round(readingProgress)}
+                    style={{ width: `${readingProgress}%` }}
                 />
-                {audioError && <p role="alert">{audioError}</p>}
-            </header>
 
-            <ArticleAiAssistant
-                title={article.title}
-                contentHtml={article.contentHtml}
-            />
+                {toastMessage && (
+                    <div
+                        className={`article-save-toast article-save-toast-${toastType}`}
+                        role={toastType === 'error' ? 'alert' : 'status'}
+                    >
+                        <div className="article-save-toast-icon">
+                            <ToastIcon size={23} aria-hidden="true" />
+                        </div>
 
-            {markButtonPosition && (
-                <button
-                    type="button"
-                    className="article-page__mark-popup"
-                    style={{
-                        top: markButtonPosition.top,
-                        left: markButtonPosition.left
-                    }}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={handleMarkReadingPlace}
+                        <div className="article-save-toast-content">
+                            <strong>
+                                {toastType === 'error' ? 'Có lỗi xảy ra' : 'Thông báo'}
+                            </strong>
+                            <p>{toastMessage}</p>
+                        </div>
+
+                        {!isGeneratingAudio && (
+                            <button
+                                type="button"
+                                className="article-save-toast-close"
+                                onClick={handleCloseNotification}
+                                aria-label="Đóng thông báo"
+                            >
+                                <X size={19} aria-hidden="true" />
+                            </button>
+                        )}
+                    </div>
+                )}
+
+                <header className="article-page__header">
+                    <h1 className="article-page__title">
+                        {article.title}
+                    </h1>
+
+                    {article.description !== '' ? (
+                        <p className="article-page__description">
+                            {article.description}
+                        </p>
+                    ) : null}
+
+                    <ArticleToolbar
+                        onFeedback={focusCommentInput}
+                        onPrint={handlePrint}
+                        author={article.author}
+                        publishedAt={article.publishedAt}
+                        readingMinutes={article.readingMinutes}
+                        isSaved={user !== null && isSaved}
+                        onToggleSave={handleToggleSave}
+                        onFontSizeChange={handleFontSizeChange}
+                        onListen={listenControl.onClick}
+                        onAudioSettings={() => setIsAudioSettingsOpen((open) => !open)}
+                        audioSettings={isAudioSettingsOpen && (
+                            <>
+                                <strong>Cài đặt đọc bài</strong>
+
+                                <label>
+                                    Giọng đọc
+                                    <select value={voice} onChange={(event) => setVoice(event.target.value)}>
+                                        {ARTICLE_AUDIO_VOICES.map(({ id, label }) => (
+                                            <option key={id} value={id}>{label}</option>
+                                        ))}
+                                    </select>
+                                </label>
+
+                                <label>
+                                    Tốc độ đọc
+                                    <select
+                                        value={playbackRate}
+                                        onChange={(event) => setPlaybackRate(Number(event.target.value))}
+                                    >
+                                        <option value={0.75}>0,75×</option>
+                                        <option value={1}>1×</option>
+                                        <option value={1.25}>1,25×</option>
+                                        <option value={1.5}>1,5×</option>
+                                    </select>
+                                </label>
+
+                                {status !== 'idle' && (
+                                    <small>Giọng đã chọn áp dụng từ lượt đọc tiếp theo.</small>
+                                )}
+                            </>
+                        )}
+                        listenLabel={listenControl.label}
+                    />
+                    {audioError && <p role="alert">{audioError}</p>}
+                </header>
+
+                <ArticleAiAssistant
+                    title={article.title}
+                    contentHtml={article.contentHtml}
+                />
+
+                {markButtonPosition && (
+                    <button
+                        type="button"
+                        className="article-page__mark-popup"
+                        style={{
+                            top: markButtonPosition.top,
+                            left: markButtonPosition.left
+                        }}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={handleMarkReadingPlace}
+                    >
+                        <Highlighter size={16} aria-hidden="true" />
+                        Đánh dấu chỗ đọc
+                    </button>
+                )}
+
+                <div
+                    role="status"
+                    className={markMessage ? 'article-page__mark-toast' : undefined}
                 >
-                    <Highlighter size={16} aria-hidden="true" />
-                    Đánh dấu chỗ đọc
-                </button>
-            )}
+                    {markMessage}
+                </div>
 
-            <div
-                role="status"
-                className={markMessage ? 'article-page__mark-toast' : undefined}
-            >
-                {markMessage}
-            </div>
+                <div
+                    className="article-page__content"
+                    ref={articleContentRef}
+                    style={{ fontSize }}
+                    dangerouslySetInnerHTML={articleBodyHtml}
+                />
+                <ArticleComments
+                    key={sourceUrl}
+                    sourceUrl={sourceUrl}
+                />
 
-            <div
-                className="article-page__content"
-                ref={articleContentRef}
-                style={{ fontSize }}
-                dangerouslySetInnerHTML={articleBodyHtml}
-            />
-            <ArticleComments
-                key={sourceUrl}
-                sourceUrl={sourceUrl}
-            />
-
-            <Link
-                className="article-page__back"
-                to="/"
-            >
-                Quay lại trang chủ
-            </Link>
-        </article>
+                <Link
+                    className="article-page__back"
+                    to="/"
+                >
+                    Quay lại trang chủ
+                </Link>
+            </article>
+        </div>
     )
 }
