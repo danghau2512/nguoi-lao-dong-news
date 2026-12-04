@@ -1,6 +1,7 @@
 import { Suspense, useState } from 'react'
 import type { AuthUser } from '../services/authService'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
+import BreakingNewsBar from '../components/BreakingNewsBar'
 import Header from '../components/Header'
 import LatestNewsTicker from '../components/LatestNewsTicker'
 import Footer from '../components/Footer'
@@ -24,6 +25,8 @@ function readUser(): AuthUser | null {
 
 export default function MainLayout() {
     const [user, setUser] = useState<AuthUser | null>(readUser)
+    const { pathname } = useLocation()
+    const isHomePage = pathname === '/'
 
     function updateUser(nextUser: AuthUser | null) {
         if (nextUser) {
@@ -39,8 +42,9 @@ export default function MainLayout() {
         <div className="app-layout">
             <LatestNewsTicker />
             <Header isLoggedIn={user !== null} />
+            {isHomePage && <BreakingNewsBar />}
 
-            <main className="container page-content">
+            <main className={isHomePage ? 'container page-content page-content--home' : 'container page-content'}>
                 <Suspense fallback={<RouteLoading />}>
                     <Outlet context={{ user, updateUser }} />
                 </Suspense>

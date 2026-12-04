@@ -1,180 +1,129 @@
-
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import NewsCard from '../components/NewsCard'
 import NewsStatus from '../components/NewsStatus'
 import { useCategoryNews } from '../hooks/useCategoryNews'
+import { useLatestNewsFeed } from '../hooks/useLatestNews'
 import './HomePage.css'
 
-const LOAD_MORE_SIZE = 6
+const INITIAL_FEATURED_COUNT = 6
+const LOAD_MORE_COUNT = 6
+const LATEST_COUNT = 8
+const SPORTS_COUNT = 4
+const GOLD_COUNT = 2
 
-export default function HomePage() {
-    const { articles, status, error, retry } =
-        useCategoryNews('thoi-su')
+type FeedStatusProps = Pick<ReturnType<typeof useCategoryNews>, 'status' | 'error' | 'retry'>
 
-    const [visibleMoreCount, setVisibleMoreCount] =
-        useState(LOAD_MORE_SIZE)
-
+function FeedStatus({ status, error, retry }: FeedStatusProps) {
     if (status === 'idle' || status === 'loading') {
-        return (
-            <div className="home-page">
-                <NewsStatus type="loading" />
-            </div>
-        )
+        return <NewsStatus type="loading" />
     }
 
     if (status === 'failed') {
         return (
-            <div className="home-page">
-                <NewsStatus
-                    type="error"
-                    message={error ?? undefined}
-                />
-
-                <button type="button" onClick={retry}>
+            <>
+                <NewsStatus type="error" message={error ?? undefined} />
+                <button className="home-page-button" type="button" onClick={retry}>
                     Thử lại
                 </button>
-            </div>
+            </>
         )
     }
 
-    if (articles.length === 0) {
-        return (
-            <div className="home-page">
-                <NewsStatus type="empty" />
-            </div>
-        )
-    }
+    return <NewsStatus type="empty" />
+}
 
-    const featuredNews = articles[0]
-    const latestNews = articles.slice(1, 3)
-    const smallNews = articles.slice(3, 8)
+export default function HomePage() {
+    const featuredFeed = useCategoryNews('thoi-su')
+    const latestFeed = useLatestNewsFeed({ refresh: false })
+    const sportsFeed = useCategoryNews('the-thao')
+    const businessFeed = useCategoryNews('kinh-doanh')
+    const [visibleFeaturedCount, setVisibleFeaturedCount] = useState(INITIAL_FEATURED_COUNT)
 
-    const moreNews = articles.slice(8)
+    const visibleFeatured = featuredFeed.articles.slice(0, visibleFeaturedCount)
+    const [leadArticle, ...relatedArticles] = visibleFeatured
+    const initialFeaturedIds = new Set(visibleFeatured.slice(0, INITIAL_FEATURED_COUNT).map(({ id }) => id))
+    const latestArticles = latestFeed.articles
+        .filter(({ id }) => !initialFeaturedIds.has(id))
+        .slice(0, LATEST_COUNT)
 
-    const visibleMoreNews = moreNews.slice(
-        0,
-        visibleMoreCount
-    )
-
-    const hasMoreNews = visibleMoreCount < moreNews.length
-
-    function handleLoadMore() {
-        setVisibleMoreCount((count) => {
-            return count + LOAD_MORE_SIZE
-        })
-    }
+    const sportsArticles = sportsFeed.articles.slice(0, SPORTS_COUNT)
+    const goldArticles = businessFeed.articles
+        .filter(({ title }) => /giá vàng/iu.test(title))
+        .slice(0, GOLD_COUNT)
 
     return (
         <div className="home-page">
-            <section className="home-page-featured">
-                <h1 className="home-page-title">
-                    Tin tức nổi bật
-                </h1>
+            <h1 className="home-page-visually-hidden">Trang chủ Góc Tin</h1>
 
-                <div className="home-page-featured-content">
-                    {featuredNews !== undefined ? (
-                        <NewsCard
-                            id={featuredNews.id}
-                            title={featuredNews.title}
-                            description={featuredNews.description}
-                            imageUrl={featuredNews.imageUrl}
-                            categorySlug={featuredNews.categorySlug}
-                            sourceUrl={featuredNews.sourceUrl}
-                        />
-                    ) : (
-                        <p>Chưa có tin tức nổi bật.</p>
-                    )}
-                </div>
-            </section>
-
-            <div className="home-page-bottom">
-                <section className="home-page-latest">
-                    <h2 className="home-page-title">
-                        Tin mới nhất
+            <div className="home-page-grid">
+                <section className="home-page-featured" aria-labelledby="home-featured-title">
+                    <h2 id="home-featured-title" className="home-page-visually-hidden">
+                        Tin tức nổi bật
                     </h2>
 
-                    <div className="home-page-latest-content">
-                        {latestNews.length > 0 ? (
-                            latestNews.map((news) => (
-                                <NewsCard
-                                    key={news.id}
-                                    id={news.id}
-                                    title={news.title}
-                                    description={news.description}
-                                    imageUrl={news.imageUrl}
-                                    categorySlug={news.categorySlug}
-                                    sourceUrl={news.sourceUrl}
-                                />
-                            ))
-                        ) : (
-                            <p>Chưa có bài viết mới.</p>
-                        )}
-                    </div>
+                    {leadArticle ? (
+                        <>
+                            <div className="home-page-lead">
+                                <NewsCard {...leadArticle} />
+                            </div>
+                            <div className="home-page-related">
+                                {relatedArticles.map((article) => (
+                                    <NewsCard key={article.id} {...article} />
+                                ))}
+                            </div>
+                            {visibleFeaturedCount < featuredFeed.articles.length && (
+                                <button
+                                    className="home-page-button"
+                                    type="button"
+                                    onClick={() => setVisibleFeaturedCount((count) => count + LOAD_MORE_COUNT)}
+                                >
+                                    Xem thêm bài viết
+                                </button>
+                            )}
+                        </>
+                    ) : (
+                        <FeedStatus {...featuredFeed} />
+                    )}
                 </section>
 
-                <aside className="home-page-small-news">
-                    <h2 className="home-page-title">
-                        Tin đáng chú ý
-                    </h2>
+                <section className="home-page-latest" aria-labelledby="home-latest-title">
+                    <h2 id="home-latest-title" className="home-page-column-title">Tin mới nhất</h2>
 
-                    <div className="home-page-small-news-list">
-                        {smallNews.length > 0 ? (
-                            smallNews.map((news) => (
-                                <NewsCard
-                                    key={news.id}
-                                    id={news.id}
-                                    title={news.title}
-                                    description={news.description}
-                                    imageUrl={news.imageUrl}
-                                    categorySlug={news.categorySlug}
-                                    sourceUrl={news.sourceUrl}
-                                />
-                            ))
-                        ) : (
-                            <p>Chưa có thêm tin tức.</p>
-                        )}
-                    </div>
+                    {latestArticles.length > 0 ? (
+                        latestArticles.map((article) => <NewsCard key={article.id} {...article} />)
+                    ) : (
+                        <FeedStatus {...latestFeed} />
+                    )}
+                </section>
+
+                <aside className="home-page-sidebar" aria-label="Thể thao và giá vàng">
+                    <section className="home-page-panel" aria-labelledby="home-sports-title">
+                        <h2 id="home-sports-title" className="home-page-column-title">Thể thao</h2>
+
+                        <div className="home-page-sidebar-list">
+                            {sportsArticles.length > 0 ? (
+                                sportsArticles.map((article) => <NewsCard key={article.id} {...article} />)
+                            ) : (
+                                <FeedStatus {...sportsFeed} />
+                            )}
+                        </div>
+
+                        <Link className="home-page-section-link" to="/chuyen-muc/the-thao">
+                            Xem thêm thể thao <span aria-hidden="true">→</span>
+                        </Link>
+                    </section>
+
+                    {goldArticles.length > 0 && (
+                        <section className="home-page-panel" aria-labelledby="home-gold-title">
+                            <h2 id="home-gold-title" className="home-page-column-title">Giá vàng</h2>
+                            <div className="home-page-sidebar-list">
+                                {goldArticles.map((article) => <NewsCard key={article.id} {...article} />)}
+                            </div>
+                        </section>
+                    )}
                 </aside>
             </div>
-
-            {moreNews.length > 0 ? (
-                <section className="home-page-more">
-                    <h2 className="home-page-title">
-                        Tin khác
-                    </h2>
-
-                    <p className="home-page-more-count">
-                        Đang hiển thị {visibleMoreNews.length}
-                        /{moreNews.length} bài viết
-                    </p>
-
-                    <div className="home-page-more-list">
-                        {visibleMoreNews.map((news) => (
-                            <NewsCard
-                                key={news.id}
-                                id={news.id}
-                                title={news.title}
-                                description={news.description}
-                                imageUrl={news.imageUrl}
-                                categorySlug={news.categorySlug}
-                                sourceUrl={news.sourceUrl}
-                            />
-                        ))}
-                    </div>
-
-                    {hasMoreNews === true ? (
-                        <div className="home-page-more-actions">
-                            <button
-                                type="button"
-                                className="home-page-more-button"
-                                onClick={handleLoadMore}
-                            >
-                                Xem thêm bài viết
-                            </button>
-                        </div>
-                    ) : null}
-                </section>
-            ) : null}
         </div>
     )
 }

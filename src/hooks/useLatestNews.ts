@@ -9,11 +9,19 @@ const FEED_SLUG = 'home'
 const HEADLINE_LIMIT = 10
 const REFRESH_INTERVAL = 5 * 60 * 1000
 
-export function useLatestNews() {
-    const { articles } = useCategoryNews(FEED_SLUG)
+type LatestNewsOptions = {
+    refresh?: boolean
+}
+
+export function useLatestNewsFeed({ refresh = true }: LatestNewsOptions = {}) {
+    const { articles, status, error, retry } = useCategoryNews(FEED_SLUG)
     const dispatch = useDispatch<AppDispatch>()
 
     useEffect(() => {
+        if (!refresh) {
+            return
+        }
+
         const timer = window.setInterval(() => {
             if (!document.hidden) {
                 void dispatch(fetchNewsByCategory(FEED_SLUG))
@@ -21,9 +29,9 @@ export function useLatestNews() {
         }, REFRESH_INTERVAL)
 
         return () => window.clearInterval(timer)
-    }, [dispatch])
+    }, [dispatch, refresh])
 
-    return useMemo(() => {
+    const headlines = useMemo(() => {
         const newestFirst = articles
             .map((article) => ({
                 article,
@@ -31,22 +39,24 @@ export function useLatestNews() {
             }))
             .sort((first, second) => second.timestamp - first.timestamp)
 
-        const headlines = new Map<string, NewsArticle>()
+        const uniqueArticles = new Map<string, NewsArticle>()
 
         for (const { article } of newestFirst) {
             if (!/^https:\/\/laodong\.vn\/[^?#]+\.ldo(?:[?#]|$)/.test(article.sourceUrl)) {
                 continue
             }
 
-            if (!headlines.has(article.id)) {
-                headlines.set(article.id, article)
-            }
-
-            if (headlines.size === HEADLINE_LIMIT) {
-                break
+            if (!uniqueArticles.has(article.id)) {
+                uniqueArticles.set(article.id, article)
             }
         }
 
-        return [...headlines.values()]
+        return [...uniqueArticles.values()]
     }, [articles])
+
+    return { articles: headlines, status, error, retry }
+}
+
+export function useLatestNews(options?: LatestNewsOptions) {
+    return useLatestNewsFeed(options).articles.slice(0, HEADLINE_LIMIT)
 }
