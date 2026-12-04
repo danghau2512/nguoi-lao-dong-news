@@ -1,5 +1,8 @@
 
 import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import {
   handleArticleAiRequest,
@@ -351,79 +354,160 @@ const viettelSttProxy: Plugin = {
   }
 }
 
+  type DemoUser = {
+    id: number
+    name: string
+    email: string
+    salt: string
+    passwordHash: string
+  }
+
+  function createDemoUser(
+      id: number,
+    name: string,
+    email: string,
+    password: string,
+): DemoUser {
+  const salt = randomBytes(16).toString('hex')
+  const passwordHash = scryptSync(password, salt, 64).toString('hex')
+  return { id, name, email, salt, passwordHash }
+}
+
 const fakeAuthApi: Plugin = {
   name: 'fake-auth-api',
 
   configureServer(server) {
-    server.middlewares.use('/api/auth/login', async (req, res) => {
+    const usersFile = resolve(server.config.root, 'server/data/users.json')
+
+    function readUsers(): DemoUser[] {
+      const data = JSON.parse(readFileSync(usersFile, 'utf8')) as {
+        users: DemoUser[]
+      }
+      return data.users
+    }
+
+    function saveUsers(users: DemoUser[]) {
+      writeFileSync(usersFile, JSON.stringify({ users }, null, 2), 'utf8')
+    }
+
+    mkdirSync(dirname(usersFile), { recursive: true })
+
+    if (!existsSync(usersFile)) {
+      saveUsers([
+        createDemoUser(1, '3ae test', '3aetest@example.com', 'Test1234'),
+      ])
+    }
+
+    server.middlewares.use(async (req, res, next) => {
+      const { pathname } = new URL(req.url ?? '/', 'http://localhost')
+      const isRegister = pathname === '/api/auth/register'
+
+      if (!isRegister && pathname !== '/api/auth/login') {
+        next()
+        return
+      }
+
       function sendJson(status: number, data: object) {
         res.statusCode = status
-        res.setHeader(
-          'Content-Type',
-          'application/json; charset=utf-8'
-        )
+        res.setHeader('Content-Type', 'application/json; charset=utf-8')
         res.end(JSON.stringify(data))
       }
 
       if (req.method !== 'POST') {
         res.setHeader('Allow', 'POST')
-        sendJson(405, {
-          message: 'API chỉ hỗ trợ POST.'
-        })
+        sendJson(405, { message: 'API chỉ hỗ trợ POST.' })
         return
       }
 
-      let body = ''
+      let credentials: {
+        name?: unknown
+        email?: unknown
+        password?: unknown
+      } | null
 
       try {
+        let body = ''
+
         for await (const chunk of req) {
           body += String(chunk)
 
           if (body.length > 4096) {
-            sendJson(413, {
-              message: 'Dữ liệu gửi lên quá lớn.'
-            })
+            sendJson(413, { message: 'Dữ liệu gửi lên quá lớn.' })
             return
           }
         }
 
-        const credentials = JSON.parse(body)
+        credentials = JSON.parse(body)
+      } catch {
+        sendJson(400, { message: 'Dữ liệu gửi lên không hợp lệ.' })
+        return
+      }
 
-        if (
+      if (
           typeof credentials?.email !== 'string' ||
-          typeof credentials?.password !== 'string'
-        ) {
-          sendJson(400, {
-            message: 'Vui lòng nhập email và mật khẩu.'
-          })
+          typeof credentials.password !== 'string'
+      ) {
+        sendJson(400, { message: 'Vui lòng nhập email và mật khẩu.' })
+        return
+      }
+
+      const email = credentials.email.trim().toLowerCase()
+      const password = credentials.password
+      const name = typeof credentials.name === 'string' ? credentials.name.trim() : ''
+
+      if (
+          isRegister &&
+          (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8)
+      ) {
+        sendJson(400, {
+          message: 'Nhập họ tên, email hợp lệ và mật khẩu ít nhất 8 ký tự.',
+        })
+        return
+      }
+
+      try {
+        const users = readUsers()
+        const existingUser = users.find((user) => user.email === email)
+
+        if (isRegister) {
+          if (existingUser) {
+            sendJson(409, { message: 'Email này đã được đăng ký.' })
+            return
+          }
+
+          const id = Math.max(0, ...users.map((user) => user.id)) + 1
+          const user = createDemoUser(id, name, email, password)
+          saveUsers([...users, user])
+          sendJson(201, { id: user.id, name: user.name, email: user.email })
           return
         }
 
-        const email = credentials.email.trim().toLowerCase()
+        if (!existingUser) {
+          sendJson(401, { message: 'Email hoặc mật khẩu không đúng.' })
+          return
+        }
 
-        if (
-          email !== '3aetest@example.com' ||
-          credentials.password !== 'Test1234'
-        ) {
-          sendJson(401, {
-            message: 'Email hoặc mật khẩu không đúng.'
-          })
+        const expected = Buffer.from(existingUser.passwordHash, 'hex')
+        const actual = scryptSync(password, existingUser.salt, 64)
+
+        if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+          sendJson(401, { message: 'Email hoặc mật khẩu không đúng.' })
           return
         }
 
         sendJson(200, {
-          id: 1,
-          name: '3ae test',
-          email,
+          id: existingUser.id,
+          name: existingUser.name,
+          email: existingUser.email,
         })
-      } catch {
-        sendJson(400, {
-          message: 'Dữ liệu đăng nhập không hợp lệ.'
-        })
+      } catch (error) {
+        console.error('Lỗi xử lý users.json:', error)
+        sendJson(500, { message: 'Không thể xử lý tài khoản lúc này.' })
       }
     })
-  }
+  },
 }
+
 
 export default defineConfig({
   plugins: [
