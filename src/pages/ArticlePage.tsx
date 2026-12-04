@@ -1,17 +1,18 @@
 import { useRef, useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, CircleAlert, Highlighter, LoaderCircle, X } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
 
 import { fetchArticleDetail } from '../services/articleService'
 import {
-    isArticleSaved,
     recordArticleView,
-    toggleSavedArticle,
     getReadingProgress,
     saveReadingProgress,
     getReadingMark,
     saveReadingMark
 } from '../services/personalStorage'
+import { toggleSave } from '../store/savedArticlesSlice'
+import type { AppDispatch, RootState } from '../store/store'
 
 import ArticleToolbar from '../components/ArticleToolbar'
 import ArticleComments from '../components/ArticleComments'
@@ -77,6 +78,10 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
     sourceUrl: string
     shouldResume: boolean
 }) {
+    const dispatch = useDispatch<AppDispatch>()
+    const user = useSelector((state: RootState) => state.auth.user)
+    const navigate = useNavigate()
+    const [shouldRedirectLogin, setShouldRedirectLogin] = useState(false)
     const [article, setArticle] = useState<ArticleDetail | null>(null)
     const [error, setError] = useState('')
     const [retryCount, setRetryCount] = useState(0)
@@ -102,9 +107,9 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
     const [readingProgress, setReadingProgress] = useState(0)
 
     const { status, audioError, playArticle, pauseArticle, resumeArticle } = useArticleAudio(playbackRate)
-    const [isSaved, setIsSaved] = useState(() => {
-        return isArticleSaved(sourceUrl)
-    })
+    const isSaved = useSelector((state: RootState) =>
+        state.savedArticles.items.some((item) => item.sourceUrl === sourceUrl)
+    )
 
     const [saveMessage, setSaveMessage] = useState('')
 
@@ -181,6 +186,20 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
         }
     }, [saveMessage])
 
+    useEffect(() => {
+        if (shouldRedirectLogin === false) {
+            return
+        }
+
+        const timeoutId = window.setTimeout(() => {
+            navigate('/dang-nhap')
+        }, 1200)
+
+        return () => {
+            window.clearTimeout(timeoutId)
+        }
+    }, [shouldRedirectLogin, navigate])
+
     function handleRetry() {
         setError('')
         setRetryCount((count) => count + 1)
@@ -191,17 +210,27 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
             return
         }
 
-        try {
-            const saved = toggleSavedArticle({
-                sourceUrl: sourceUrl,
-                title: article.title,
-                description: article.description
-            })
+        if (user === null) {
+            setSaveMessageType('error')
+            setSaveMessage('Vui lòng đăng nhập để lưu bài viết.')
+            setShouldRedirectLogin(true)
+            return
+        }
 
-            setIsSaved(saved)
+        try {
+            const nextSaved = !isSaved
+
+            dispatch(
+                toggleSave({
+                    sourceUrl: sourceUrl,
+                    title: article.title,
+                    description: article.description
+                })
+            )
+
             setSaveMessageType('success')
 
-            if (saved === true) {
+            if (nextSaved === true) {
                 setSaveMessage('Đã lưu bài viết thành công!')
             } else {
                 setSaveMessage('Đã bỏ lưu bài viết thành công!')
@@ -518,7 +547,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
                     author={article.author}
                     publishedAt={article.publishedAt}
                     readingMinutes={article.readingMinutes}
-                    isSaved={isSaved}
+                    isSaved={user !== null && isSaved}
                     onToggleSave={handleToggleSave}
                     onFontSizeChange={handleFontSizeChange}
                     onListen={listenControl.onClick}
