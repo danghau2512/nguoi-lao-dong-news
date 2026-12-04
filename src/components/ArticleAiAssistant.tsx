@@ -208,7 +208,7 @@ export default function ArticleAiAssistant({
                                 className="article-ai-waiting"
                                 role="status"
                             >
-                                Gemini đang xử lý yêu cầu...
+                                AI đang xử lý yêu cầu...
                             </p>
                         ) : null}
                     </div>

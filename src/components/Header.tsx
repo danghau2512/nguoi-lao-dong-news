@@ -149,10 +149,6 @@ export default function Header({ isLoggedIn }: { isLoggedIn: boolean }) {
                 )
             }
 
-            setVoiceMessage(
-                'Gemini đang phân tích nội dung tìm kiếm...'
-            )
-
             let keyword = transcript
             let aiFailed = false
 
