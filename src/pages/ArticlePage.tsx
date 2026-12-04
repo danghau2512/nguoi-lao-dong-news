@@ -590,11 +590,6 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
                     {audioError && <p role="alert">{audioError}</p>}
                 </header>
 
-                <ArticleAiAssistant
-                    title={article.title}
-                    contentHtml={article.contentHtml}
-                />
-
                 {markButtonPosition && (
                     <button
                         type="button"
@@ -637,7 +632,13 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
                 </Link>
             </article>
 
-            <ArticleRelatedNews sourceUrl={sourceUrl} />
+            <div className="article-sidebar">
+                <ArticleAiAssistant
+                    title={article.title}
+                    contentHtml={article.contentHtml}
+                />
+                <ArticleRelatedNews sourceUrl={sourceUrl} />
+            </div>
         </div>
     )
 }
