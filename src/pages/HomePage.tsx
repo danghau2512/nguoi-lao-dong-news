@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import HomeCategorySections from '../components/HomeCategorySections'
+import HomeSidebarExtras from '../components/HomeSidebarExtras'
 import NewsCard from '../components/NewsCard'
 import NewsStatus from '../components/NewsStatus'
 import { useCategoryNews } from '../hooks/useCategoryNews'
@@ -54,7 +56,7 @@ export default function HomePage() {
 
     return (
         <div className="home-page">
-            <h1 className="home-page-visually-hidden">Trang chủ Góc Tin</h1>
+            <h1 className="home-page-visually-hidden">Trang chủ Lao Động</h1>
 
             <div className="home-page-grid">
                 <section className="home-page-featured" aria-labelledby="home-featured-title">
@@ -97,7 +99,7 @@ export default function HomePage() {
                     )}
                 </section>
 
-                <aside className="home-page-sidebar" aria-label="Thể thao và giá vàng">
+                <aside className="home-page-sidebar" aria-label="Tin nổi bật bên phải">
                     <section className="home-page-panel" aria-labelledby="home-sports-title">
                         <h2 id="home-sports-title" className="home-page-column-title">Thể thao</h2>
 
@@ -114,6 +116,8 @@ export default function HomePage() {
                         </Link>
                     </section>
 
+                    <HomeSidebarExtras />
+
                     {goldArticles.length > 0 && (
                         <section className="home-page-panel" aria-labelledby="home-gold-title">
                             <h2 id="home-gold-title" className="home-page-column-title">Giá vàng</h2>
@@ -124,6 +128,8 @@ export default function HomePage() {
                     )}
                 </aside>
             </div>
+
+            <HomeCategorySections />
         </div>
     )
 }

@@ -108,7 +108,9 @@ const laodongArticleProxy: Plugin = {
         'http://localhost'
       )
 
-      if (requestUrl.pathname !== '/api/laodong/article') {
+      const isPopularList = requestUrl.pathname === '/api/laodong/doc-nhieu'
+
+      if (!isPopularList && requestUrl.pathname !== '/api/laodong/article') {
         next()
         return
       }
@@ -133,9 +135,9 @@ const laodongArticleProxy: Plugin = {
       let sourceUrl: URL
 
       try {
-        sourceUrl = new URL(
-          requestUrl.searchParams.get('url') ?? ''
-        )
+        sourceUrl = isPopularList
+          ? new URL('https://laodong.vn/doc-nhieu')
+          : new URL(requestUrl.searchParams.get('url') ?? '')
       } catch {
         sendError(
           400,
@@ -148,7 +150,7 @@ const laodongArticleProxy: Plugin = {
         sourceUrl.origin !== 'https://laodong.vn' ||
         sourceUrl.username ||
         sourceUrl.password ||
-        !sourceUrl.pathname.endsWith('.ldo')
+        (!isPopularList && !sourceUrl.pathname.endsWith('.ldo'))
       ) {
         sendError(
           400,

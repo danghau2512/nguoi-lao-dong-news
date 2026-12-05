@@ -11,7 +11,7 @@ export default function MainLayout() {
     const isHomePage = pathname === '/'
 
     return (
-        <div className="app-layout">
+        <div className={isHomePage ? 'app-layout app-layout--home' : 'app-layout'}>
             <LatestNewsTicker />
             <Header />
             {isHomePage && <BreakingNewsBar />}

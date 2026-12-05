@@ -167,7 +167,7 @@ export default function Header() {
                         <Link
                             to="/"
                             className="news-header-brand"
-                            aria-label="Góc Tin - Trang chủ"
+                            aria-label="Lao Động - Trang chủ"
                         >
                             <span className="news-header-brand-icon">
                                 <i
@@ -177,7 +177,7 @@ export default function Header() {
                             </span>
 
                             <span className="news-header-brand-text">
-                                <strong>GÓC TIN</strong>
+                                <strong>LAO ĐỘNG</strong>
                                 <small>Tin tức mỗi ngày</small>
                             </span>
                         </Link>

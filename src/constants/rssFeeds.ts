@@ -1,4 +1,4 @@
-import { categories } from './categories'
+import { allCategories } from './categories'
 
 export interface RssFeedConfig {
     categorySlug: string
@@ -8,7 +8,7 @@ export interface RssFeedConfig {
 
 const feedSlugs = [
     'home',
-    ...categories.filter((category) => category.hasRss).map((category) => category.slug),
+    ...allCategories.filter((category) => category.hasRss).map((category) => category.slug),
 ]
 
 export const rssFeeds: RssFeedConfig[] = feedSlugs.map((categorySlug) => {

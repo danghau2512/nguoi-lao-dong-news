@@ -68,6 +68,11 @@ body {
   flex-direction: column;
 }
 
+.app-layout--home,
+.app-layout--home :is(.news-header, .news-footer, .news-card, .news-status, button, input, select, textarea) {
+  font-family: Roboto, Arial, Helvetica, sans-serif;
+}
+
 .container {
   width: min(1500px, calc(100% - 32px));
   margin: 0 auto;
