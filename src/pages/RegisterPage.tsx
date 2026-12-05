@@ -1,10 +1,12 @@
 import './LoginPage.css'
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { register } from '../services/authService'
 
 export default function RegisterPage() {
     const navigate = useNavigate()
+    const location = useLocation()
+    const returnTo = location.state?.returnTo
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false)
 
@@ -35,7 +37,7 @@ export default function RegisterPage() {
             await register(name, email, password)
             navigate('/dang-nhap', {
                 replace: true,
-                state: { registered: true },
+                state: { registered: true, returnTo },
             })
         } catch (caughtError) {
             setError(
@@ -91,7 +93,12 @@ export default function RegisterPage() {
                 </button>
             </form>
 
-            <p>Đã có tài khoản? <Link to="/dang-nhap">Đăng nhập</Link></p>
+            <p>
+                Đã có tài khoản?{' '}
+                <Link to="/dang-nhap" state={{ returnTo }}>
+                    Đăng nhập
+                </Link>
+            </p>
         </section>
     )
 }

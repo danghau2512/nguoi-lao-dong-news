@@ -106,7 +106,12 @@ export default function LoginPage() {
                     {isLoading ? 'Đang đăng nhập…' : 'Đăng nhập'}
                 </button>
             </form>
-            <p>Chưa có tài khoản? <Link to="/dang-ky">Đăng ký</Link></p>
+            <p>
+                Chưa có tài khoản?{' '}
+                <Link to="/dang-ky" state={{ returnTo }}>
+                    Đăng ký
+                </Link>
+            </p>
         </section>
     )
 }
