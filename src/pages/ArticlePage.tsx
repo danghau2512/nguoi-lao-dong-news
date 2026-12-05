@@ -1,6 +1,6 @@
 import { useRef, useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, CircleAlert, Highlighter, LoaderCircle, X } from 'lucide-react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 
 import { fetchArticleDetail } from '../services/articleService'
@@ -42,6 +42,8 @@ const fontSizeLabels: Record<number, string> = {
 
 export default function ArticlePage() {
     const [searchParams] = useSearchParams()
+    const userId = useSelector((state: RootState) => state.auth.user?.id ?? null)
+
 
     const sourceUrl = searchParams.get('url')?.trim() ?? ''
     const shouldResume = searchParams.get('resume') === '1'
@@ -55,7 +57,7 @@ export default function ArticlePage() {
 
     return (
         <ArticleDetailView
-            key={`${sourceUrl}:${shouldResume}`}
+            key={`${userId ?? 'guest'}:${sourceUrl}:${shouldResume}`}
             sourceUrl={sourceUrl}
             shouldResume={shouldResume}
         />
@@ -81,7 +83,10 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
 }) {
     const dispatch = useDispatch<AppDispatch>()
     const user = useSelector((state: RootState) => state.auth.user)
+    const userId = user?.id ?? null
     const navigate = useNavigate()
+    const location = useLocation()
+    const returnTo = location.pathname + location.search + location.hash
     const [shouldRedirectLogin, setShouldRedirectLogin] = useState(false)
     const [article, setArticle] = useState<ArticleDetail | null>(null)
     const [error, setError] = useState('')
@@ -93,7 +98,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
     const articleContentRef = useRef<HTMLDivElement>(null)
     const hasResumedRef = useRef(false)
 
-    const [readingMark, setReadingMark] = useState(() => getReadingMark(sourceUrl))
+    const [readingMark, setReadingMark] = useState(() => getReadingMark(userId,sourceUrl))
     const [markMessage, setMarkMessage] = useState('')
     const [markButtonPosition, setMarkButtonPosition] = useState<{
         top: number
@@ -141,10 +146,10 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
                 setArticle(detail)
 
                 try {
-                    recordArticleView({
-                        sourceUrl: sourceUrl,
+                    recordArticleView(userId, {
+                        sourceUrl,
                         title: detail.title,
-                        description: detail.description
+                        description: detail.description,
                     })
                 } catch (storageError) {
                     console.error(
@@ -171,7 +176,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
         return () => {
             ignore = true
         }
-    }, [sourceUrl, sourceError, retryCount])
+    }, [sourceUrl, sourceError, retryCount, userId])
 
     useEffect(() => {
         if (saveMessage === '') {
@@ -188,18 +193,18 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
     }, [saveMessage])
 
     useEffect(() => {
-        if (shouldRedirectLogin === false) {
+        if (!shouldRedirectLogin) {
             return
         }
 
         const timeoutId = window.setTimeout(() => {
-            navigate('/dang-nhap')
+            navigate('/dang-nhap', { state: { returnTo } })
         }, 1200)
 
         return () => {
             window.clearTimeout(timeoutId)
         }
-    }, [shouldRedirectLogin, navigate])
+    }, [shouldRedirectLogin, navigate, returnTo])
 
     function handleRetry() {
         setError('')
@@ -223,10 +228,13 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
 
             dispatch(
                 toggleSave({
-                    sourceUrl: sourceUrl,
-                    title: article.title,
-                    description: article.description
-                })
+                    userId: user.id,
+                    article: {
+                        sourceUrl,
+                        title: article.title,
+                        description: article.description,
+                    },
+                }),
             )
 
             setSaveMessageType('success')
@@ -277,7 +285,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
             return
         }
 
-        let lastSavedPercent = getReadingProgress(sourceUrl)
+        let lastSavedPercent = getReadingProgress(userId,sourceUrl)
 
         const updateReadingProgress = () => {
             const { top, bottom, height } =
@@ -306,7 +314,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
             lastScrollPercent = percent
 
             if (percent > 0 && percent !== lastSavedPercent) {
-                saveReadingProgress(sourceUrl, percent)
+                saveReadingProgress(userId,sourceUrl, percent)
                 lastSavedPercent = percent
             }
         }
@@ -407,7 +415,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
         }
 
         try {
-            saveReadingMark(sourceUrl, mark)
+            saveReadingMark(userId,sourceUrl, mark)
             setReadingMark(mark)
             selection.removeAllRanges()
             setMarkButtonPosition(null)

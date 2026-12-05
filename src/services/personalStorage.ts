@@ -71,84 +71,91 @@ function readArticles(key: string): PersonalArticle[] {
     }
 }
 
-export function getSavedArticles(): PersonalArticle[] {
-    return readArticles(SAVED_KEY)
+function savedArticlesKey(userId: number): string {
+    return `${SAVED_KEY}:${userId}`
 }
 
-export function isArticleSaved(sourceUrl: string): boolean {
-    const savedArticles = getSavedArticles()
-
-    return savedArticles.some((item) => {
-        return item.sourceUrl === sourceUrl
-    })
+export function getSavedArticles(userId: number): PersonalArticle[] {
+    return readArticles(savedArticlesKey(userId))
 }
 
-export function toggleSavedArticle(article: ArticleInformation): boolean {
-    const savedArticles = getSavedArticles()
+export function isArticleSaved(userId: number, sourceUrl: string): boolean {
+    return getSavedArticles(userId).some((item) => item.sourceUrl === sourceUrl)
+}
 
-    const alreadySaved = savedArticles.some((item) => {
-        return item.sourceUrl === article.sourceUrl
-    })
+export function toggleSavedArticle(
+    userId: number,
+    article: ArticleInformation,
+): boolean {
+    const savedArticles = getSavedArticles(userId)
+    const alreadySaved = savedArticles.some((item) => item.sourceUrl === article.sourceUrl)
 
     if (alreadySaved) {
-        const remainingArticles = savedArticles.filter((item) => {
-            return item.sourceUrl !== article.sourceUrl
-        })
-
-        window.localStorage.setItem(
-            SAVED_KEY,
-            JSON.stringify(remainingArticles)
+        const remainingArticles = savedArticles.filter(
+            (item) => item.sourceUrl !== article.sourceUrl,
         )
-
+        window.localStorage.setItem(
+            savedArticlesKey(userId),
+            JSON.stringify(remainingArticles),
+        )
         return false
     }
 
     const newArticle: PersonalArticle = {
-        sourceUrl: article.sourceUrl,
-        title: article.title,
-        description: article.description,
-        timestamp: Date.now()
+        ...article,
+        timestamp: Date.now(),
     }
 
     window.localStorage.setItem(
-        SAVED_KEY,
-        JSON.stringify([newArticle, ...savedArticles])
+        savedArticlesKey(userId),
+        JSON.stringify([newArticle, ...savedArticles]),
     )
-
     return true
 }
 
-export function removeSavedArticle(sourceUrl: string): void {
-    const remainingArticles = getSavedArticles().filter((item) => {
-        return item.sourceUrl !== sourceUrl
-    })
+export function removeSavedArticle(userId: number, sourceUrl: string): void {
+    const remainingArticles = getSavedArticles(userId).filter(
+        (item) => item.sourceUrl !== sourceUrl,
+    )
 
     window.localStorage.setItem(
-        SAVED_KEY,
-        JSON.stringify(remainingArticles)
+        savedArticlesKey(userId),
+        JSON.stringify(remainingArticles),
     )
 }
 
-export function getReadingHistory(): PersonalArticle[] {
-    return readArticles(HISTORY_KEY)
+function readingHistoryKey(userId: number | null): string {
+    return `${HISTORY_KEY}:${userId ?? 'guest'}`
+}
+
+export function getReadingHistory(userId: number | null): PersonalArticle[] {
+    return readArticles(readingHistoryKey(userId))
 }
 
 const READING_PROGRESS_PREFIX = 'goc-tin-reading-progress:'
 
-export function saveReadingProgress(sourceUrl: string, percent: number): void {
+function articleReadingKey(
+    prefix: string,
+    userId: number | null,
+    sourceUrl: string,
+): string {
+    return `${prefix}${userId ?? 'guest'}:${sourceUrl}`
+}
+
+export function saveReadingProgress(userId: number | null,sourceUrl: string, percent: number): void {
     try {
         window.localStorage.setItem(
-            READING_PROGRESS_PREFIX + sourceUrl,
-            String(percent)
+            articleReadingKey(READING_PROGRESS_PREFIX, userId, sourceUrl),
+            String(percent),
         )
     } catch {
     }
 }
 
-export function getReadingProgress(sourceUrl: string): number | null {
+export function getReadingProgress(userId: number | null,sourceUrl: string): number | null {
     try {
         const value = window.localStorage.getItem(
-            READING_PROGRESS_PREFIX + sourceUrl
+            articleReadingKey(READING_PROGRESS_PREFIX, userId, sourceUrl)
         )
         if (value === null) {
             return null
@@ -170,16 +177,16 @@ export type ReadingMark = {
     paragraphText: string
 }
 
-export function saveReadingMark(sourceUrl: string, mark: ReadingMark): void {
+export function saveReadingMark(userId: number | null,sourceUrl: string, mark: ReadingMark): void {
     localStorage.setItem(
-        READING_MARK_PREFIX + sourceUrl,
+        articleReadingKey(READING_MARK_PREFIX, userId, sourceUrl),
         JSON.stringify(mark)
     )
 }
 
-export function getReadingMark(sourceUrl: string): ReadingMark | null {
+export function getReadingMark(userId: number | null,sourceUrl: string): ReadingMark | null {
     try {
-        const raw = localStorage.getItem(READING_MARK_PREFIX + sourceUrl)
+        const raw = localStorage.getItem(articleReadingKey(READING_MARK_PREFIX, userId, sourceUrl))
         if (raw === null) return null
 
         const mark = JSON.parse(raw) as Partial<ReadingMark> | null
@@ -203,22 +210,24 @@ export function getReadingMark(sourceUrl: string): ReadingMark | null {
     }
 }
 
-export function recordArticleView(article: ArticleInformation): void {
-    const previousHistory = getReadingHistory()
-
-    const remainingHistory = previousHistory.filter((item) => {
-        return item.sourceUrl !== article.sourceUrl
-    })
+export function recordArticleView(
+    userId: number | null,
+    article: ArticleInformation,
+): void {
+    const previousHistory = getReadingHistory(userId)
+    const remainingHistory = previousHistory.filter(
+        (item) => item.sourceUrl !== article.sourceUrl,
+    )
 
     const recentlyViewed: PersonalArticle = {
         sourceUrl: article.sourceUrl,
         title: article.title,
         description: article.description,
-        timestamp: Date.now()
+        timestamp: Date.now(),
     }
 
     window.localStorage.setItem(
-        HISTORY_KEY,
-        JSON.stringify([recentlyViewed, ...remainingHistory])
+        readingHistoryKey(userId),
+        JSON.stringify([recentlyViewed, ...remainingHistory]),
     )
 }

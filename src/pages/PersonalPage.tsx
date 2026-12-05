@@ -55,21 +55,20 @@ export default function PersonalPage() {
         (state: RootState) => state.savedArticles.items
     )
 
-    const [historyArticles, setHistoryArticles] = useState<PersonalArticle[]>(
-        () => getReadingHistory()
-    )
+    const historyArticles = user ? getReadingHistory(user.id) : []
 
     const [message, setMessage] = useState('')
 
     function handleChangeTab(nextTab: PersonalTab) {
         setActiveTab(nextTab)
-        setHistoryArticles(getReadingHistory())
+
         setMessage('')
     }
 
     function handleRemoveSavedArticle(sourceUrl: string) {
+        if(!user) return
         try {
-            dispatch(removeSaved(sourceUrl))
+            dispatch(removeSaved({userId: user.id, sourceUrl}))
             setMessage('Đã bỏ lưu bài viết thành công!')
         } catch {
             setMessage('Không thể bỏ lưu bài viết.')
@@ -206,9 +205,8 @@ export default function PersonalPage() {
                     <div className="personal-page-list">
                         {visibleArticles.map((article) => {
                             const readingMark = activeTab === 'history'
-                                ? getReadingMark(article.sourceUrl)
+                                ? getReadingMark(user.id, article.sourceUrl)
                                 : null
-
                             return (
                             <article
                                 key={article.sourceUrl}

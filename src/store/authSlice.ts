@@ -3,7 +3,7 @@ import type { AuthUser } from '../services/authService'
 
 const authKey = 'goc-tin-demo-user'
 
-function readSavedUser(): AuthUser | null {
+export  function readSavedUser(): AuthUser | null {
     try {
         const savedUser = localStorage.getItem(authKey)
         return savedUser ? JSON.parse(savedUser) : null
