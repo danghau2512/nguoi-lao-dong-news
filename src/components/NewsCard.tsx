@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { categories } from '../constants/categories'
+import { allCategories } from '../constants/categories'
 import { formatPublishedTime } from '../utils/newsTime'
 import './NewsCard.css'
 type NewsCardProps = {
@@ -15,7 +15,7 @@ type NewsCardProps = {
 export default function NewsCard(props: NewsCardProps) {
     let categoryName = 'Tin tức'
 
-    for (const category of categories) {
+    for (const category of allCategories) {
         if (category.slug === props.categorySlug) {
             categoryName = category.name
             break

@@ -150,7 +150,7 @@ export default function ArticleAiAssistant({
                             aria-hidden="true"
                         />
 
-                        <strong>Trợ lý đọc tin Góc Tin</strong>
+                        <strong>Trợ lý đọc tin Lao Động</strong>
                     </div>
 
                     <p className="article-ai-note">

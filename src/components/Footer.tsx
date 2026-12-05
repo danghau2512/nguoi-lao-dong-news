@@ -144,7 +144,7 @@ export default function Footer() {
                             <Link
                                 to="/"
                                 className="news-footer-brand"
-                                aria-label="Góc Tin - Trang chủ"
+                                aria-label="Lao Động - Trang chủ"
                             >
                                 <span className="news-footer-brand-icon">
                                     <i
@@ -153,11 +153,11 @@ export default function Footer() {
                                     ></i>
                                 </span>
 
-                                <strong>GÓC TIN</strong>
+                                <strong>LAO ĐỘNG</strong>
                             </Link>
 
                             <p className="news-footer-description">
-                                Góc Tin tổng hợp và cập nhật thông tin
+                                Lao Động tổng hợp và cập nhật thông tin
                                 về thời sự, xã hội, công đoàn, kinh doanh,
                                 thể thao và các lĩnh vực được quan tâm.
                             </p>
@@ -324,7 +324,7 @@ export default function Footer() {
                 <div className="news-footer-container news-footer-bottom-inner">
 
                     <p>
-                        © Góc Tin. Tin tức được tổng hợp từ các nguồn công khai.
+                        © Lao Động. Tin tức được tổng hợp từ các nguồn công khai.
                     </p>
 
                     <p>

@@ -166,7 +166,7 @@ export default function SearchPage() {
                         ) : null}
                     </>
                 ) : (
-                    <p>Tìm kiếm các bài viết trên Góc Tin.</p>
+                    <p>Tìm kiếm các bài viết trên Lao Động.</p>
                 )}
 
             </div>

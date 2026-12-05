@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { categories } from '../constants/categories'
+import { useLayoutEffect, useState } from 'react'
+import { Link, useLocation, useNavigationType, useParams } from 'react-router-dom'
+import { allCategories } from '../constants/categories'
 import { useCategoryNews } from '../hooks/useCategoryNews'
 import NewsCard from '../components/NewsCard'
 import NewsStatus from '../components/NewsStatus'
@@ -103,7 +103,16 @@ function CategoryNewsList({ categorySlug }: CategoryNewsListProps) {
 
 export default function CategoryPage() {
     const { slug } = useParams<{ slug: string }>()
-    const category = categories.find((item) => item.slug === slug)
+    const { key, hash } = useLocation()
+    const navigationType = useNavigationType()
+
+    useLayoutEffect(() => {
+        if (navigationType !== 'POP' && !hash) {
+            window.scrollTo(0, 0)
+        }
+    }, [key, hash, navigationType])
+
+    const category = allCategories.find((item) => item.slug === slug)
 
     if (category === undefined) {
         return (

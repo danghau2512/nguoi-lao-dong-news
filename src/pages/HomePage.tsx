@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import HomeCategorySections from '../components/HomeCategorySections'
 import HomeSidebarExtras from '../components/HomeSidebarExtras'
 import NewsCard from '../components/NewsCard'
 import NewsStatus from '../components/NewsStatus'
@@ -55,7 +56,7 @@ export default function HomePage() {
 
     return (
         <div className="home-page">
-            <h1 className="home-page-visually-hidden">Trang chủ Góc Tin</h1>
+            <h1 className="home-page-visually-hidden">Trang chủ Lao Động</h1>
 
             <div className="home-page-grid">
                 <section className="home-page-featured" aria-labelledby="home-featured-title">
@@ -127,6 +128,8 @@ export default function HomePage() {
                     )}
                 </aside>
             </div>
+
+            <HomeCategorySections />
         </div>
     )
 }
