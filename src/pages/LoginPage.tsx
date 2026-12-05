@@ -1,7 +1,7 @@
 import './LoginPage.css'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
+import { Link, useLocation,useNavigate } from 'react-router-dom'
 import { login } from '../services/authService'
 import { setUser } from '../store/authSlice'
 import type { AppDispatch, RootState } from '../store/store'
@@ -10,6 +10,12 @@ export default function LoginPage() {
     const dispatch = useDispatch<AppDispatch>()
     const user = useSelector((state: RootState) => state.auth.user)
     const navigate = useNavigate()
+    const location = useLocation()
+    const returnTo = location.state?.returnTo
+    const destination =
+        typeof returnTo === 'string' && returnTo.startsWith('/bai-viet/')
+            ? returnTo
+            : '/ca-nhan'
 
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
@@ -18,9 +24,9 @@ export default function LoginPage() {
 
     useEffect(() => {
         if (user !== null) {
-            navigate('/ca-nhan', { replace: true })
+            navigate(destination, { replace: true })
         }
-    }, [user, navigate])
+    }, [user, navigate, destination])
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -54,7 +60,6 @@ export default function LoginPage() {
         try {
             const loggedInUser = await login(trimmedEmail, password)
             dispatch(setUser(loggedInUser))
-            navigate('/ca-nhan')
         } catch (caughtError) {
             setError(
                 caughtError instanceof Error
@@ -69,6 +74,10 @@ export default function LoginPage() {
     return (
         <section className="login-page">
             <h1>Đăng nhập</h1>
+
+            {location.state?.registered === true && (
+                <p role="status">Đăng ký thành công. Bạn có thể đăng nhập ngay.</p>
+            )}
 
             <form onSubmit={handleSubmit} noValidate>
                 <label htmlFor="login-email">Email</label>
@@ -97,6 +106,12 @@ export default function LoginPage() {
                     {isLoading ? 'Đang đăng nhập…' : 'Đăng nhập'}
                 </button>
             </form>
+            <p>
+                Chưa có tài khoản?{' '}
+                <Link to="/dang-ky" state={{ returnTo }}>
+                    Đăng ký
+                </Link>
+            </p>
         </section>
     )
 }

@@ -27,3 +27,4 @@ dist-ssr
 !.env.example
 
 .idea/
+/server/data/users.json
