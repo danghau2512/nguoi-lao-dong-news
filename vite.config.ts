@@ -1,5 +1,8 @@
 
 import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import {
   handleArticleAiRequest,
@@ -20,8 +23,8 @@ const laodongRssProxy: Plugin = {
 
       try {
         const sourceUrl =
-          'https://laodong.vn' +
-          req.url.replace(/^\/api\/laodong/, '')
+            'https://laodong.vn' +
+            req.url.replace(/^\/api\/laodong/, '')
 
         const headers: Record<string, string> = {
           Accept: 'application/rss+xml, application/xml, text/xml'
@@ -36,12 +39,12 @@ const laodongRssProxy: Plugin = {
 
         if (!/<rss(?:\s|>)/i.test(xml)) {
           const cookie = xml.match(
-            /document\.cookie\s*=\s*["'](D1N=[a-f0-9]+)["']/i
+              /document\.cookie\s*=\s*["'](D1N=[a-f0-9]+)["']/i
           )?.[1]
 
           if (!cookie) {
             throw new Error(
-              'Nguồn không trả về RSS hoặc mẫu cookie D1N đã thay đổi'
+                'Nguồn không trả về RSS hoặc mẫu cookie D1N đã thay đổi'
             )
           }
 
@@ -57,36 +60,36 @@ const laodongRssProxy: Plugin = {
 
         if (!response.ok) {
           throw new Error(
-            `Nguồn trả về HTTP ${response.status}`
+              `Nguồn trả về HTTP ${response.status}`
           )
         }
 
         if (!/<rss(?:\s|>)/i.test(xml)) {
           throw new Error(
-            'Nguồn vẫn chưa trả về RSS sau khi gửi cookie'
+              'Nguồn vẫn chưa trả về RSS sau khi gửi cookie'
           )
         }
 
         res.statusCode = 200
 
         res.setHeader(
-          'Content-Type',
-          'application/xml; charset=utf-8'
+            'Content-Type',
+            'application/xml; charset=utf-8'
         )
 
         res.end(xml)
       } catch (error) {
         const message = error instanceof Error
-          ? error.message
-          : 'Không lấy được RSS'
+            ? error.message
+            : 'Không lấy được RSS'
 
         console.error('Lỗi RSS Lao Động:', message)
 
         res.statusCode = 502
 
         res.setHeader(
-          'Content-Type',
-          'text/plain; charset=utf-8'
+            'Content-Type',
+            'text/plain; charset=utf-8'
         )
 
         res.end(message)
@@ -101,11 +104,13 @@ const laodongArticleProxy: Plugin = {
   configureServer(server) {
     server.middlewares.use(async (req, res, next) => {
       const requestUrl = new URL(
-        req.url ?? '/',
-        'http://localhost'
+          req.url ?? '/',
+          'http://localhost'
       )
 
-      if (requestUrl.pathname !== '/api/laodong/article') {
+      const isPopularList = requestUrl.pathname === '/api/laodong/doc-nhieu'
+
+      if (!isPopularList && requestUrl.pathname !== '/api/laodong/article') {
         next()
         return
       }
@@ -114,8 +119,8 @@ const laodongArticleProxy: Plugin = {
         res.statusCode = status
 
         res.setHeader(
-          'Content-Type',
-          'application/json; charset=utf-8'
+            'Content-Type',
+            'application/json; charset=utf-8'
         )
 
         res.end(JSON.stringify({ message }))
@@ -130,26 +135,26 @@ const laodongArticleProxy: Plugin = {
       let sourceUrl: URL
 
       try {
-        sourceUrl = new URL(
-          requestUrl.searchParams.get('url') ?? ''
-        )
+        sourceUrl = isPopularList
+            ? new URL('https://laodong.vn/doc-nhieu')
+            : new URL(requestUrl.searchParams.get('url') ?? '')
       } catch {
         sendError(
-          400,
-          'Thiếu URL bài viết hoặc URL không hợp lệ'
+            400,
+            'Thiếu URL bài viết hoặc URL không hợp lệ'
         )
         return
       }
 
       if (
-        sourceUrl.origin !== 'https://laodong.vn' ||
-        sourceUrl.username ||
-        sourceUrl.password ||
-        !sourceUrl.pathname.endsWith('.ldo')
+          sourceUrl.origin !== 'https://laodong.vn' ||
+          sourceUrl.username ||
+          sourceUrl.password ||
+          (!isPopularList && !sourceUrl.pathname.endsWith('.ldo'))
       ) {
         sendError(
-          400,
-          'Chỉ hỗ trợ URL bài viết HTTPS thuộc laodong.vn'
+            400,
+            'Chỉ hỗ trợ URL bài viết HTTPS thuộc laodong.vn'
         )
         return
       }
@@ -170,7 +175,7 @@ const laodongArticleProxy: Plugin = {
         let html = await response.text()
 
         const cookie = html.match(
-          /document\.cookie\s*=\s*["'](D1N=[a-f0-9]+)["']/i
+            /document\.cookie\s*=\s*["'](D1N=[a-f0-9]+)["']/i
         )?.[1]
 
         if (cookie) {
@@ -187,19 +192,19 @@ const laodongArticleProxy: Plugin = {
 
         if (!response.ok) {
           throw new Error(
-            `Nguồn trả về HTTP ${response.status}`
+              `Nguồn trả về HTTP ${response.status}`
           )
         }
 
         if (/document\.cookie\s*=\s*["']D1N=/i.test(html)) {
           throw new Error(
-            'Nguồn vẫn yêu cầu xác minh cookie'
+              'Nguồn vẫn yêu cầu xác minh cookie'
           )
         }
 
         if (
-          !response.headers.get('content-type')
-            ?.includes('text/html')
+            !response.headers.get('content-type')
+                ?.includes('text/html')
         ) {
           throw new Error('Nguồn không trả về HTML')
         }
@@ -211,13 +216,13 @@ const laodongArticleProxy: Plugin = {
         res.statusCode = 200
 
         res.setHeader(
-          'Content-Type',
-          'text/html; charset=utf-8'
+            'Content-Type',
+            'text/html; charset=utf-8'
         )
 
         res.setHeader(
-          'Content-Security-Policy',
-          "sandbox; default-src 'none'"
+            'Content-Security-Policy',
+            "sandbox; default-src 'none'"
         )
 
         res.end(html)
@@ -225,19 +230,19 @@ const laodongArticleProxy: Plugin = {
         console.error('Lỗi lấy bài Lao Động:', error)
 
         if (
-          error instanceof Error &&
-          error.name === 'TimeoutError'
+            error instanceof Error &&
+            error.name === 'TimeoutError'
         ) {
           sendError(
-            504,
-            'Hết thời gian chờ lấy bài viết'
+              504,
+              'Hết thời gian chờ lấy bài viết'
           )
           return
         }
 
         const message = error instanceof Error
-          ? error.message
-          : 'Không lấy được bài viết'
+            ? error.message
+            : 'Không lấy được bài viết'
 
         sendError(502, message)
       }
@@ -250,23 +255,23 @@ const geminiArticleProxy: Plugin = {
 
   configureServer(server) {
     const environment = loadEnv(
-      server.config.mode,
-      server.config.root,
-      ''
+        server.config.mode,
+        server.config.root,
+        ''
     )
 
     server.middlewares.use(async (req, res, next) => {
       const requestUrl = new URL(
-        req.url ?? '/',
-        'http://localhost'
+          req.url ?? '/',
+          'http://localhost'
       )
 
       if (requestUrl.pathname === '/api/ai/search-keyword') {
         await handleSearchKeywordRequest(
-          req,
-          res,
-          environment.GEMINI_API_KEY,
-          environment.GEMINI_MODEL
+            req,
+            res,
+            environment.GEMINI_API_KEY,
+            environment.GEMINI_MODEL
         )
 
         return
@@ -278,10 +283,10 @@ const geminiArticleProxy: Plugin = {
       }
 
       await handleArticleAiRequest(
-        req,
-        res,
-        environment.GEMINI_API_KEY,
-        environment.GEMINI_MODEL
+          req,
+          res,
+          environment.GEMINI_API_KEY,
+          environment.GEMINI_MODEL
       )
     })
   }
@@ -292,15 +297,15 @@ const viettelTtsProxy: Plugin = {
 
   configureServer(server) {
     const env = loadEnv(
-      server.config.mode,
-      server.config.root,
-      ''
+        server.config.mode,
+        server.config.root,
+        ''
     )
 
     server.middlewares.use((req, res, next) => {
       const requestUrl = new URL(
-        req.url ?? '/',
-        'http://localhost'
+          req.url ?? '/',
+          'http://localhost'
       )
 
       if (requestUrl.pathname !== '/api/tts') {
@@ -309,9 +314,9 @@ const viettelTtsProxy: Plugin = {
       }
 
       void handleViettelTtsRequest(
-        req,
-        res,
-        env.VIETTEL_AI_TOKEN
+          req,
+          res,
+          env.VIETTEL_AI_TOKEN
       )
     })
   }
@@ -322,15 +327,15 @@ const viettelSttProxy: Plugin = {
 
   configureServer(server) {
     const env = loadEnv(
-      server.config.mode,
-      server.config.root,
-      ''
+        server.config.mode,
+        server.config.root,
+        ''
     )
 
     server.middlewares.use((req, res, next) => {
       const requestUrl = new URL(
-        req.url ?? '/',
-        'http://localhost'
+          req.url ?? '/',
+          'http://localhost'
       )
 
       if (requestUrl.pathname !== '/api/stt') {
@@ -339,91 +344,172 @@ const viettelSttProxy: Plugin = {
       }
 
       const token =
-        env.VIETTEL_STT_TOKEN ||
-        env.VIETTEL_AI_TOKEN
+          env.VIETTEL_STT_TOKEN ||
+          env.VIETTEL_AI_TOKEN
 
       void handleViettelSttRequest(
-        req,
-        res,
-        token
+          req,
+          res,
+          token
       )
     })
   }
+}
+
+type DemoUser = {
+  id: number
+  name: string
+  email: string
+  salt: string
+  passwordHash: string
+}
+
+function createDemoUser(
+    id: number,
+    name: string,
+    email: string,
+    password: string,
+): DemoUser {
+  const salt = randomBytes(16).toString('hex')
+  const passwordHash = scryptSync(password, salt, 64).toString('hex')
+  return { id, name, email, salt, passwordHash }
 }
 
 const fakeAuthApi: Plugin = {
   name: 'fake-auth-api',
 
   configureServer(server) {
-    server.middlewares.use('/api/auth/login', async (req, res) => {
+    const usersFile = resolve(server.config.root, 'server/data/users.json')
+
+    function readUsers(): DemoUser[] {
+      const data = JSON.parse(readFileSync(usersFile, 'utf8')) as {
+        users: DemoUser[]
+      }
+      return data.users
+    }
+
+    function saveUsers(users: DemoUser[]) {
+      writeFileSync(usersFile, JSON.stringify({ users }, null, 2), 'utf8')
+    }
+
+    mkdirSync(dirname(usersFile), { recursive: true })
+
+    if (!existsSync(usersFile)) {
+      saveUsers([
+        createDemoUser(1, '3ae test', '3aetest@example.com', 'Test1234'),
+      ])
+    }
+
+    server.middlewares.use(async (req, res, next) => {
+      const { pathname } = new URL(req.url ?? '/', 'http://localhost')
+      const isRegister = pathname === '/api/auth/register'
+
+      if (!isRegister && pathname !== '/api/auth/login') {
+        next()
+        return
+      }
+
       function sendJson(status: number, data: object) {
         res.statusCode = status
-        res.setHeader(
-          'Content-Type',
-          'application/json; charset=utf-8'
-        )
+        res.setHeader('Content-Type', 'application/json; charset=utf-8')
         res.end(JSON.stringify(data))
       }
 
       if (req.method !== 'POST') {
         res.setHeader('Allow', 'POST')
-        sendJson(405, {
-          message: 'API chỉ hỗ trợ POST.'
-        })
+        sendJson(405, { message: 'API chỉ hỗ trợ POST.' })
         return
       }
 
-      let body = ''
+      let credentials: {
+        name?: unknown
+        email?: unknown
+        password?: unknown
+      } | null
 
       try {
+        let body = ''
+
         for await (const chunk of req) {
           body += String(chunk)
 
           if (body.length > 4096) {
-            sendJson(413, {
-              message: 'Dữ liệu gửi lên quá lớn.'
-            })
+            sendJson(413, { message: 'Dữ liệu gửi lên quá lớn.' })
             return
           }
         }
 
-        const credentials = JSON.parse(body)
+        credentials = JSON.parse(body)
+      } catch {
+        sendJson(400, { message: 'Dữ liệu gửi lên không hợp lệ.' })
+        return
+      }
 
-        if (
+      if (
           typeof credentials?.email !== 'string' ||
-          typeof credentials?.password !== 'string'
-        ) {
-          sendJson(400, {
-            message: 'Vui lòng nhập email và mật khẩu.'
-          })
+          typeof credentials.password !== 'string'
+      ) {
+        sendJson(400, { message: 'Vui lòng nhập email và mật khẩu.' })
+        return
+      }
+
+      const email = credentials.email.trim().toLowerCase()
+      const password = credentials.password
+      const name = typeof credentials.name === 'string' ? credentials.name.trim() : ''
+
+      if (
+          isRegister &&
+          (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8)
+      ) {
+        sendJson(400, {
+          message: 'Nhập họ tên, email hợp lệ và mật khẩu ít nhất 8 ký tự.',
+        })
+        return
+      }
+
+      try {
+        const users = readUsers()
+        const existingUser = users.find((user) => user.email === email)
+
+        if (isRegister) {
+          if (existingUser) {
+            sendJson(409, { message: 'Email này đã được đăng ký.' })
+            return
+          }
+
+          const id = Math.max(0, ...users.map((user) => user.id)) + 1
+          const user = createDemoUser(id, name, email, password)
+          saveUsers([...users, user])
+          sendJson(201, { id: user.id, name: user.name, email: user.email })
           return
         }
 
-        const email = credentials.email.trim().toLowerCase()
+        if (!existingUser) {
+          sendJson(401, { message: 'Email hoặc mật khẩu không đúng.' })
+          return
+        }
 
-        if (
-          email !== '3aetest@example.com' ||
-          credentials.password !== 'Test1234'
-        ) {
-          sendJson(401, {
-            message: 'Email hoặc mật khẩu không đúng.'
-          })
+        const expected = Buffer.from(existingUser.passwordHash, 'hex')
+        const actual = scryptSync(password, existingUser.salt, 64)
+
+        if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+          sendJson(401, { message: 'Email hoặc mật khẩu không đúng.' })
           return
         }
 
         sendJson(200, {
-          id: 1,
-          name: '3ae test',
-          email,
+          id: existingUser.id,
+          name: existingUser.name,
+          email: existingUser.email,
         })
-      } catch {
-        sendJson(400, {
-          message: 'Dữ liệu đăng nhập không hợp lệ.'
-        })
+      } catch (error) {
+        console.error('Lỗi xử lý users.json:', error)
+        sendJson(500, { message: 'Không thể xử lý tài khoản lúc này.' })
       }
     })
-  }
+  },
 }
+
 
 export default defineConfig({
   plugins: [

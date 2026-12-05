@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import HomeSidebarExtras from '../components/HomeSidebarExtras'
 import NewsCard from '../components/NewsCard'
 import NewsStatus from '../components/NewsStatus'
 import { useCategoryNews } from '../hooks/useCategoryNews'
@@ -97,7 +98,7 @@ export default function HomePage() {
                     )}
                 </section>
 
-                <aside className="home-page-sidebar" aria-label="Thể thao và giá vàng">
+                <aside className="home-page-sidebar" aria-label="Tin nổi bật bên phải">
                     <section className="home-page-panel" aria-labelledby="home-sports-title">
                         <h2 id="home-sports-title" className="home-page-column-title">Thể thao</h2>
 
@@ -113,6 +114,8 @@ export default function HomePage() {
                             Xem thêm thể thao <span aria-hidden="true">→</span>
                         </Link>
                     </section>
+
+                    <HomeSidebarExtras />
 
                     {goldArticles.length > 0 && (
                         <section className="home-page-panel" aria-labelledby="home-gold-title">

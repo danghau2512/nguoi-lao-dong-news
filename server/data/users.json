@@ -1,0 +1,11 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "3ae test",
+      "email": "3aetest@example.com",
+      "salt": "539689fd177cf3472fc314d5baeed170",
+      "passwordHash": "ab6c72a5e25f5cd116a330aab591023837c52b27c26bd6444f52cca651c5f5fe6241e43129c49b71d447b2da8f3a258a49bc4a2454bb9c1135a46b5d3dde8e63"
+    }
+  ]
+}
