@@ -1,6 +1,6 @@
 import { useRef, useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, CircleAlert, Highlighter, LoaderCircle, X } from 'lucide-react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 
 import { fetchArticleDetail } from '../services/articleService'
@@ -84,6 +84,8 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
     const user = useSelector((state: RootState) => state.auth.user)
     const userId = user?.id ?? null
     const navigate = useNavigate()
+    const location = useLocation()
+    const returnTo = location.pathname + location.search + location.hash
     const [shouldRedirectLogin, setShouldRedirectLogin] = useState(false)
     const [article, setArticle] = useState<ArticleDetail | null>(null)
     const [error, setError] = useState('')
@@ -190,18 +192,18 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
     }, [saveMessage])
 
     useEffect(() => {
-        if (shouldRedirectLogin === false) {
+        if (!shouldRedirectLogin) {
             return
         }
 
         const timeoutId = window.setTimeout(() => {
-            navigate('/dang-nhap')
+            navigate('/dang-nhap', { state: { returnTo } })
         }, 1200)
 
         return () => {
             window.clearTimeout(timeoutId)
         }
-    }, [shouldRedirectLogin, navigate])
+    }, [shouldRedirectLogin, navigate, returnTo])
 
     function handleRetry() {
         setError('')

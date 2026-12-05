@@ -11,6 +11,11 @@ export default function LoginPage() {
     const user = useSelector((state: RootState) => state.auth.user)
     const navigate = useNavigate()
     const location = useLocation()
+    const returnTo = location.state?.returnTo
+    const destination =
+        typeof returnTo === 'string' && returnTo.startsWith('/bai-viet/')
+            ? returnTo
+            : '/ca-nhan'
 
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
@@ -19,9 +24,9 @@ export default function LoginPage() {
 
     useEffect(() => {
         if (user !== null) {
-            navigate('/ca-nhan', { replace: true })
+            navigate(destination, { replace: true })
         }
-    }, [user, navigate])
+    }, [user, navigate, destination])
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -55,7 +60,6 @@ export default function LoginPage() {
         try {
             const loggedInUser = await login(trimmedEmail, password)
             dispatch(setUser(loggedInUser))
-            navigate('/ca-nhan')
         } catch (caughtError) {
             setError(
                 caughtError instanceof Error
