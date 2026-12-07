@@ -1,0 +1,194 @@
+[
+  {
+    "id": "mau-01",
+    "title": "Thư viện cộng đồng mở thêm buổi đọc cuối tuần",
+    "description": "Các nhóm nhỏ sẽ đọc sách và đổi sách vào sáng thứ bảy.",
+    "categorySlug": "thoi-su",
+    "sourceUrl": "/bai-viet/mau-01",
+    "paragraphs": [
+      "Các nhóm nhỏ sẽ đọc sách và đổi sách vào sáng thứ bảy.",
+      "Người tham gia đăng ký tại quầy trước giờ mở cửa. Mỗi người có thể mang một cuốn sách đến để đổi với bạn đọc khác."
+    ],
+    "popular": true
+  },
+  {
+    "id": "mau-02",
+    "title": "Khu phố thử nghiệm lịch thu gom rác tái chế",
+    "description": "Giấy và chai nhựa được thu gom riêng vào chiều thứ sáu.",
+    "categorySlug": "thoi-su",
+    "sourceUrl": "/bai-viet/mau-02",
+    "paragraphs": [
+      "Giấy và chai nhựa được thu gom riêng vào chiều thứ sáu.",
+      "Các hộ được hướng dẫn rửa sạch bao bì, bó giấy thành từng tập và đặt cạnh điểm hẹn. Sau hai tuần, nhóm phụ trách sẽ điều chỉnh lịch theo ý kiến người dân."
+    ],
+    "popular": false
+  },
+  {
+    "id": "mau-03",
+    "title": "Nhóm tình nguyện mở lớp kỹ năng số cho người cao tuổi",
+    "description": "Buổi học hướng dẫn gọi video và kiểm tra tin nhắn lạ.",
+    "categorySlug": "xa-hoi",
+    "sourceUrl": "/bai-viet/mau-03",
+    "paragraphs": [
+      "Buổi học hướng dẫn gọi video và kiểm tra tin nhắn lạ.",
+      "Mỗi học viên thực hành trên điện thoại của mình. Tình nguyện viên dành thời gian cuối buổi để nhắc lại cách xử lý khi nhận đường dẫn từ người không quen."
+    ],
+    "popular": true
+  },
+  {
+    "id": "mau-04",
+    "title": "Một ngày đổi đồ cũ lấy cây xanh tại khu dân cư",
+    "description": "Sách, hộp giấy và chai nhựa được phân loại tại chỗ.",
+    "categorySlug": "xa-hoi",
+    "sourceUrl": "/bai-viet/mau-04",
+    "paragraphs": [
+      "Sách, hộp giấy và chai nhựa được phân loại tại chỗ.",
+      "Ban tổ chức chuẩn bị các chậu rau thơm nhỏ. Đồ còn dùng được chuyển tới góc chia sẻ, phần còn lại được gom để tái chế."
+    ],
+    "popular": false
+  },
+  {
+    "id": "mau-05",
+    "title": "Theo dõi giá vàng trước khi quyết định mua",
+    "description": "Người mua nên so sánh cả giá mua vào và giá bán ra ở cùng thời điểm.",
+    "categorySlug": "kinh-doanh",
+    "sourceUrl": "/bai-viet/mau-05",
+    "paragraphs": [
+      "Người mua nên so sánh cả giá mua vào và giá bán ra ở cùng thời điểm.",
+      "Khoảng chênh lệch giữa hai mức giá ảnh hưởng đến chi phí giao dịch. Bảng giá có thể đổi trong ngày nên người mua cần kiểm tra thời gian cập nhật."
+    ],
+    "popular": true
+  },
+  {
+    "id": "mau-06",
+    "title": "Cửa hàng nhỏ thử bán hàng theo đơn đặt trước",
+    "description": "Mỗi ngày cửa hàng chốt đơn một lần để chủ động nhập hàng.",
+    "categorySlug": "kinh-doanh",
+    "sourceUrl": "/bai-viet/mau-06",
+    "paragraphs": [
+      "Mỗi ngày cửa hàng chốt đơn một lần để chủ động nhập hàng.",
+      "Khách biết trước giờ nhận, còn người bán có thể chuẩn bị vừa đủ số lượng. Cửa hàng ghi phản hồi của khách để điều chỉnh khung giờ giao."
+    ],
+    "popular": false
+  },
+  {
+    "id": "mau-07",
+    "title": "Câu lạc bộ chạy bộ tổ chức buổi tập cho người mới",
+    "description": "Người tham gia bắt đầu với quãng đường ngắn và có phần khởi động chung.",
+    "categorySlug": "the-thao",
+    "sourceUrl": "/bai-viet/mau-07",
+    "paragraphs": [
+      "Người tham gia bắt đầu với quãng đường ngắn và có phần khởi động chung.",
+      "Nhóm hướng dẫn dành buổi đầu để tập nhịp thở. Các thành viên có thể nghỉ giữa lượt và chỉ tăng quãng đường khi đã quen với nhịp độ."
+    ],
+    "popular": true
+  },
+  {
+    "id": "mau-08",
+    "title": "Giải bóng chuyền giao hữu chia bảng theo trình độ",
+    "description": "Các đội mới tham gia có lịch thi đấu riêng vào cuối tuần.",
+    "categorySlug": "the-thao",
+    "sourceUrl": "/bai-viet/mau-08",
+    "paragraphs": [
+      "Các đội mới tham gia có lịch thi đấu riêng vào cuối tuần.",
+      "Ban tổ chức bố trí trọng tài cho từng sân và công bố lịch từ đầu tuần. Các đội đổi sân sau mỗi lượt để có thời gian nghỉ."
+    ],
+    "popular": false
+  },
+  {
+    "id": "mau-09",
+    "title": "Thư viện lưu động đưa sách đến vùng xa",
+    "description": "Một xe sách luân phiên ghé các trường theo lịch cố định.",
+    "categorySlug": "the-gioi",
+    "sourceUrl": "/bai-viet/mau-09",
+    "paragraphs": [
+      "Một xe sách luân phiên ghé các trường theo lịch cố định.",
+      "Mỗi lần xe dừng, học sinh có thể mượn sách tới tuần sau và đề xuất chủ đề muốn đọc. Danh mục được thay đổi dựa trên lượt mượn."
+    ],
+    "popular": false
+  },
+  {
+    "id": "mau-10",
+    "title": "Triển lãm ảnh kể chuyện về người thợ",
+    "description": "Các bức ảnh ghi lại công việc thường ngày tại những xưởng nhỏ.",
+    "categorySlug": "van-hoa-giai-tri",
+    "sourceUrl": "/bai-viet/mau-10",
+    "paragraphs": [
+      "Các bức ảnh ghi lại công việc thường ngày tại những xưởng nhỏ.",
+      "Mỗi tác phẩm đi kèm một đoạn giới thiệu nghề. Khách tham quan có thể ghi lại câu chuyện về người làm nghề mà họ biết."
+    ],
+    "popular": true
+  },
+  {
+    "id": "mau-11",
+    "title": "Học sinh làm vườn để học cách đo lượng nước",
+    "description": "Mỗi nhóm phụ trách một luống và ghi lại mức nước đã dùng.",
+    "categorySlug": "giao-duc",
+    "sourceUrl": "/bai-viet/mau-11",
+    "paragraphs": [
+      "Mỗi nhóm phụ trách một luống và ghi lại mức nước đã dùng.",
+      "Sau một tuần, các nhóm so sánh kết quả theo loại cây và giờ tưới. Giáo viên dùng bảng ghi để hướng dẫn cách đọc số liệu."
+    ],
+    "popular": false
+  },
+  {
+    "id": "mau-12",
+    "title": "Tập nhận biết đường dẫn giả mạo trên điện thoại",
+    "description": "Người học thực hành kiểm tra tên miền trước khi đăng nhập.",
+    "categorySlug": "cong-nghe",
+    "sourceUrl": "/bai-viet/mau-12",
+    "paragraphs": [
+      "Người học thực hành kiểm tra tên miền trước khi đăng nhập.",
+      "Buổi hướng dẫn sử dụng các tin nhắn mẫu. Người tham gia thử tìm dấu hiệu như tên miền viết sai hoặc lời nhắc chuyển tiền gấp."
+    ],
+    "popular": false
+  },
+  {
+    "id": "mau-13",
+    "title": "Tạo thói quen nghỉ ngắn khi ngồi làm việc",
+    "description": "Các nhóm làm việc thử chia lịch nghỉ để tránh ngồi liên tục.",
+    "categorySlug": "suc-khoe",
+    "sourceUrl": "/bai-viet/mau-13",
+    "paragraphs": [
+      "Các nhóm làm việc thử chia lịch nghỉ để tránh ngồi liên tục.",
+      "Mỗi lần nghỉ, người tham gia rời bàn, lấy nước hoặc đi lại vài phút. Lịch được điều chỉnh để từng nhóm vẫn có người trực."
+    ],
+    "popular": false
+  },
+  {
+    "id": "mau-14",
+    "title": "Ngày hội hướng nghiệp mở bàn góp ý hồ sơ",
+    "description": "Người tham gia mang hồ sơ mẫu để nhận nhận xét trực tiếp.",
+    "categorySlug": "viec-lam",
+    "sourceUrl": "/bai-viet/mau-14",
+    "paragraphs": [
+      "Người tham gia mang hồ sơ mẫu để nhận nhận xét trực tiếp.",
+      "Mỗi lượt tư vấn tập trung vào một vị trí cụ thể. Người hướng dẫn giúp người tìm việc viết rõ kinh nghiệm liên quan thay vì liệt kê mọi công việc từng làm."
+    ],
+    "popular": false
+  },
+  {
+    "id": "mau-15",
+    "title": "Tổ dân phố ghi lại lượng nhựa thu gom mỗi tuần",
+    "description": "Các tình nguyện viên cân từng nhóm vật liệu trước khi chuyển đi.",
+    "categorySlug": "moi-truong",
+    "sourceUrl": "/bai-viet/mau-15",
+    "paragraphs": [
+      "Các tình nguyện viên cân từng nhóm vật liệu trước khi chuyển đi.",
+      "Bảng theo dõi đặt cạnh điểm gom để mọi người thấy lượng chai, túi và hộp nhựa thay đổi ra sao. Nhóm dự kiến họp sau một tháng để xem hoạt động có nên mở rộng."
+    ],
+    "popular": false
+  },
+  {
+    "id": "mau-16",
+    "title": "Góc ảnh cuối tuần tại vườn cộng đồng",
+    "description": "Bộ ảnh minh họa cách chuẩn bị đất và trồng rau trong chậu nhỏ.",
+    "categorySlug": "media",
+    "sourceUrl": "/bai-viet/mau-16",
+    "paragraphs": [
+      "Bộ ảnh minh họa cách chuẩn bị đất và trồng rau trong chậu nhỏ.",
+      "Các tình nguyện viên ghi hình lần lượt từ bước trộn đất đến lúc đặt chậu vào nơi có ánh sáng. Những người mới có thể dùng phần mô tả để làm theo tại nhà."
+    ],
+    "popular": false
+  }
+]

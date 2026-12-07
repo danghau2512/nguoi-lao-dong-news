@@ -1,25 +1,8 @@
-
-import type { IncomingMessage, ServerResponse } from 'node:http'
+import { readBody, sendJson } from './http.ts'
 
 const VIETTEL_STT_URL = 'https://viettelai.vn/asr/recognize'
 
 const MAX_AUDIO_SIZE = 2 * 1024 * 1024
-
-function sendJson(
-    res: ServerResponse,
-    status: number,
-    data: object
-) {
-    res.statusCode = status
-
-    res.setHeader(
-        'Content-Type',
-        'application/json; charset=utf-8'
-    )
-
-    res.setHeader('Cache-Control', 'no-store')
-    res.end(JSON.stringify(data))
-}
 
 function getTranscript(value: unknown): string {
     if (typeof value === 'string') {
@@ -78,73 +61,47 @@ function getTranscript(value: unknown): string {
 }
 
 export async function handleViettelSttRequest(
-    req: IncomingMessage,
-    res: ServerResponse,
+    req: Request,
     token?: string
 ) {
     if (req.method !== 'POST') {
-        res.setHeader('Allow', 'POST')
 
-        sendJson(res, 405, {
-            message: 'API chỉ hỗ trợ phương thức POST.'
-        })
-        return
+
+        return Response.json({ message: 'API chỉ hỗ trợ phương thức POST.' }, { status: 405, headers: { Allow: 'POST' } })
     }
 
     if (!token || token.trim() === '') {
-        sendJson(res, 503, {
+        return sendJson(503, {
             message: 'Chưa cấu hình Viettel STT token.'
         })
-        return
     }
 
-    const contentType = req.headers['content-type'] ?? ''
+    const contentType = req.headers.get('content-type') ?? ''
 
     if (!contentType.startsWith('audio/wav')) {
-        sendJson(res, 415, {
+        return sendJson(415, {
             message: 'File gửi lên phải có định dạng WAV.'
         })
-        return
     }
 
-    const chunks: Buffer[] = []
-    let totalSize = 0
-
+    let audioBuffer: Buffer | null
     try {
-        for await (const chunk of req) {
-            const data = Buffer.isBuffer(chunk)
-                ? chunk
-                : Buffer.from(chunk)
-
-            totalSize += data.length
-
-            if (totalSize > MAX_AUDIO_SIZE) {
-                sendJson(res, 413, {
-                    message: 'File ghi âm vượt quá 2MB.'
-                })
-                return
-            }
-
-            chunks.push(data)
-        }
+        audioBuffer = await readBody(req, MAX_AUDIO_SIZE)
     } catch {
-        sendJson(res, 400, {
-            message: 'Không đọc được dữ liệu ghi âm.'
-        })
-        return
+        return sendJson(400, { message: 'Không đọc được dữ liệu ghi âm.' })
     }
-
-    const audioBuffer = Buffer.concat(chunks)
+    if (!audioBuffer) {
+        return sendJson(413, { message: 'File ghi âm vượt quá 2MB.' })
+    }
 
     if (
         audioBuffer.length < 44 ||
         audioBuffer.toString('ascii', 0, 4) !== 'RIFF' ||
         audioBuffer.toString('ascii', 8, 12) !== 'WAVE'
     ) {
-        sendJson(res, 400, {
+        return sendJson(400, {
             message: 'Nội dung file WAV không hợp lệ.'
         })
-        return
     }
 
     const formData = new FormData()
@@ -174,10 +131,9 @@ export async function handleViettelSttRequest(
         try {
             result = await response.json()
         } catch {
-            sendJson(res, 502, {
+            return sendJson(502, {
                 message: 'Viettel STT không trả về JSON hợp lệ.'
             })
-            return
         }
 
         if (
@@ -185,10 +141,9 @@ export async function handleViettelSttRequest(
             result === null ||
             Array.isArray(result)
         ) {
-            sendJson(res, 502, {
+            return sendJson(502, {
                 message: 'Dữ liệu trả về từ Viettel không hợp lệ.'
             })
-            return
         }
 
         const data = result as Record<string, unknown>
@@ -210,31 +165,28 @@ export async function handleViettelSttRequest(
             )
 
             if (errorCode === 401) {
-                sendJson(res, 502, {
+                return sendJson(502, {
                     message:
                         'Viettel STT chưa xác thực được token. ' +
                         'Kiểm tra token trong file .env.'
                 })
-                return
             }
 
             if (errorCode === 403) {
-                sendJson(res, 502, {
+                return sendJson(502, {
                     message:
                         'Token hiện tại không có quyền sử dụng Viettel STT.'
                 })
-                return
             }
 
             if (errorCode === 400) {
-                sendJson(res, 502, {
+                return sendJson(502, {
                     message:
                         'Viettel STT báo dữ liệu đầu vào không hợp lệ.'
                 })
-                return
             }
 
-            sendJson(res, 502, {
+            return sendJson(502, {
                 message:
                     'Viettel STT trả về lỗi. HTTP ' +
                     response.status +
@@ -242,15 +194,13 @@ export async function handleViettelSttRequest(
                     String(data.code ?? 'không có') +
                     '.'
             })
-            return
         }
 
         if (data.response === undefined || data.response === null) {
-            sendJson(res, 502, {
+            return sendJson(502, {
                 message:
                     'Viettel STT trả về thành công nhưng thiếu kết quả.'
             })
-            return
         }
 
         console.log(
@@ -267,15 +217,14 @@ export async function handleViettelSttRequest(
                 'Không tìm thấy trường văn bản trong response Viettel.'
             )
 
-            sendJson(res, 502, {
+            return sendJson(502, {
                 message:
                     'Chưa đọc được văn bản từ phản hồi Viettel STT. ' +
                     'Cần kiểm tra cấu trúc response thực tế.'
             })
-            return
         }
 
-        sendJson(res, 200, {
+        return sendJson(200, {
             transcript: transcript
         })
     } catch (error) {
@@ -287,7 +236,7 @@ export async function handleViettelSttRequest(
             console.error('Nguyên nhân gốc:', error.cause)
         }
 
-        sendJson(res, 502, {
+        return sendJson(502, {
             message: 'Không thể kết nối Viettel Speech-to-Text.'
         })
     }
