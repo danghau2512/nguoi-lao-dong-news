@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/laodong/rss/:slug.rss",
+      "destination": "/api/rss?slug=:slug"
+    }
+  ]
+}

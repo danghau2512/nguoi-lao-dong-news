@@ -4,6 +4,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
+import { readRss } from './server/rss.ts'
 import {
   handleArticleAiRequest,
   handleSearchKeywordRequest
@@ -16,59 +17,16 @@ const laodongRssProxy: Plugin = {
 
   configureServer(server) {
     server.middlewares.use(async (req, res, next) => {
-      if (!req.url?.startsWith('/api/laodong/rss/')) {
+      const path = new URL(req.url ?? '/', 'http://localhost').pathname
+      const match = path.match(/^\/api\/laodong\/rss\/([a-z0-9-]+)\.rss$/)
+
+      if (!match) {
         next()
         return
       }
 
       try {
-        const sourceUrl =
-          'https://laodong.vn' +
-          req.url.replace(/^\/api\/laodong/, '')
-
-        const headers: Record<string, string> = {
-          Accept: 'application/rss+xml, application/xml, text/xml'
-        }
-
-        let response = await fetch(sourceUrl, {
-          headers,
-          signal: AbortSignal.timeout(15000)
-        })
-
-        let xml = await response.text()
-
-        if (!/<rss(?:\s|>)/i.test(xml)) {
-          const cookie = xml.match(
-            /document\.cookie\s*=\s*["'](D1N=[a-f0-9]+)["']/i
-          )?.[1]
-
-          if (!cookie) {
-            throw new Error(
-              'Nguồn không trả về RSS hoặc mẫu cookie D1N đã thay đổi'
-            )
-          }
-
-          headers.Cookie = cookie
-
-          response = await fetch(sourceUrl, {
-            headers,
-            signal: AbortSignal.timeout(15000)
-          })
-
-          xml = await response.text()
-        }
-
-        if (!response.ok) {
-          throw new Error(
-            `Nguồn trả về HTTP ${response.status}`
-          )
-        }
-
-        if (!/<rss(?:\s|>)/i.test(xml)) {
-          throw new Error(
-            'Nguồn vẫn chưa trả về RSS sau khi gửi cookie'
-          )
-        }
+        const xml = await readRss(match[1])
 
         res.statusCode = 200
 
