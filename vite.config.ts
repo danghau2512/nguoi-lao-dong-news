@@ -197,9 +197,8 @@ const laodongArticleProxy: Plugin = {
         }
 
         if (/document\.cookie\s*=\s*["']D1N=/i.test(html)) {
-          throw new Error(
-            'Nguồn vẫn yêu cầu xác minh cookie'
-          )
+          sendError(503, 'Lao Động yêu cầu xác minh cookie để xem nội dung.')
+          return
         }
 
         if (

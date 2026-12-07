@@ -1,30 +1,9 @@
 import type { NewsArticle } from '../types/news'
 import { fetchArticleHtml } from './articleService'
+import { readArticleVideoUrl, readHttpsUrl, readPublisherMedia } from './articleMedia'
 
 const SOURCE_ORIGIN = 'https://laodong.vn'
 const POPULAR_LIMIT = 5
-
-function readHttpsUrl(value: string | null | undefined): URL | null {
-    if (!value?.trim()) {
-        return null
-    }
-
-    try {
-        const url = new URL(value, SOURCE_ORIGIN)
-        return url.protocol === 'https:' && !url.username && !url.password ? url : null
-    } catch {
-        return null
-    }
-}
-
-function readPublisherMedia(value: string | null | undefined) {
-    const url = readHttpsUrl(value)
-    if (url && (url.hostname === 'laodong.vn' || url.hostname.endsWith('.laodong.vn'))) {
-        return url
-    }
-
-    return null
-}
 
 export async function fetchPopularArticles(signal: AbortSignal): Promise<NewsArticle[]> {
     const response = await fetch('/api/laodong/doc-nhieu', { signal })
@@ -70,9 +49,5 @@ export async function fetchPopularArticles(signal: AbortSignal): Promise<NewsArt
 export async function fetchArticleVideo(article: NewsArticle): Promise<string | null> {
     const html = await fetchArticleHtml(article.sourceUrl)
     const doc = new DOMParser().parseFromString(html, 'text/html')
-    const video = doc.getElementById('video-' + article.id)
-    const source = video?.querySelector('source[type="video/mp4"]')?.getAttribute('src')
-    const url = readPublisherMedia(source)
-
-    return url?.pathname.toLowerCase().endsWith('.mp4') ? url.href : null
+    return readArticleVideoUrl(doc, article.id)
 }

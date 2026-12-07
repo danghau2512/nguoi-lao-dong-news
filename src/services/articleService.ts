@@ -1,4 +1,5 @@
 import DOMPurify from 'dompurify'
+import { readArticleVideoUrl } from './articleMedia'
 
 export async function fetchArticleHtml(sourceUrl: string): Promise<string> {
     if (!sourceUrl.trim()) {
@@ -42,11 +43,7 @@ export async function fetchArticleHtml(sourceUrl: string): Promise<string> {
     return html
 }
 
-export function extractArticleSummary(html: string) {
-    const document = new DOMParser().parseFromString(
-        html,
-        'text/html'
-    )
+function extractArticleSummary(document: Document) {
     const title =
         document.querySelector('h1.title')?.textContent?.trim() ?? ''
     const description =
@@ -76,21 +73,7 @@ export function extractArticleSummary(html: string) {
     }
 }
 
-export function extractArticleContent(html: string, sourceUrl: string): string {
-    const document = new DOMParser().parseFromString(
-        html,
-        'text/html'
-    )
-    const contentElement = document.querySelector(
-        '#gallery-ctt.art-body'
-    )
-    if (!contentElement) {
-        throw new Error('Không tìm thấy vùng nội dung bài viết')
-    }
-    const contentText = contentElement.textContent?.trim() ?? ''
-    if (!contentText) {
-        throw new Error('Nội dung bài viết rỗng hoặc chưa được hỗ trợ')
-    }
+function extractArticleContent(contentElement: Element, sourceUrl: string): string {
     for (const image of contentElement.querySelectorAll('img')) {
         const imageSources = [
             image.getAttribute('data-src'),
@@ -152,12 +135,24 @@ function estimateReadingMinutes(contentHtml: string): number {
 
 export async function fetchArticleDetail(sourceUrl: string) {
     const html = await fetchArticleHtml(sourceUrl)
-    const summary = extractArticleSummary(html)
-    const contentHtml = extractArticleContent(html, sourceUrl)
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    const summary = extractArticleSummary(doc)
+    const videoPage = doc.querySelector('.ctt-video')
+    const articleId = new URL(sourceUrl).pathname.match(/-(\d+)\.ldo$/)?.[1]
+    const videoUrl = videoPage && articleId ? readArticleVideoUrl(doc, articleId) : null
+    const body = doc.querySelector('#gallery-ctt') ?? doc.querySelector('.art-body')
+    if (!body && !videoPage) {
+        throw new Error('Lao Động sử dụng định dạng bài viết chưa được hỗ trợ.')
+    }
+
+    const contentHtml = body ? extractArticleContent(body, sourceUrl) : ''
 
     return {
         ...summary,
+        description: videoPage?.querySelector('.chappeau')?.textContent?.trim() || summary.description,
+        isVideo: Boolean(videoPage),
+        videoUrl,
         contentHtml,
-        readingMinutes: estimateReadingMinutes(contentHtml),
+        readingMinutes: contentHtml ? estimateReadingMinutes(contentHtml) : undefined,
     }
 }

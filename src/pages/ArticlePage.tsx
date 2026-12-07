@@ -70,6 +70,7 @@ function isValidArticleUrl(sourceUrl: string): boolean {
 
         return (
             url.origin === 'https://laodong.vn' &&
+            !url.username && !url.password &&
             url.pathname.endsWith('.ldo')
         )
     } catch {
@@ -90,6 +91,9 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
     const [shouldRedirectLogin, setShouldRedirectLogin] = useState(false)
     const [article, setArticle] = useState<ArticleDetail | null>(null)
     const [error, setError] = useState('')
+    const headline = useSelector((state: RootState) =>
+        state.news.byCategory.home?.articles.find((item) => item.sourceUrl === sourceUrl)
+    )
     const [retryCount, setRetryCount] = useState(0)
     const [fontSize, setFontSize] = useState<number>()
     const [playbackRate, setPlaybackRate] = useState(1)
@@ -459,15 +463,20 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
 
         return (
             <section className="article-page">
+                {headline && !sourceError && (
+                    <header className="article-page__header">
+                        <h1 className="article-page__title">{headline.title}</h1>
+                        <p className="article-page__description">{headline.description}</p>
+                    </header>
+                )}
                 <p role="alert">{errorMessage}</p>
 
                 {error !== '' && sourceError === '' ? (
-                    <button
-                        type="button"
-                        onClick={handleRetry}
-                    >
-                        Thử lại
-                    </button>
+                    <p>
+                        <button type="button" onClick={handleRetry}>Thử lại</button>
+                        {' · '}
+                        <a href={sourceUrl}>Đọc bài gốc trên Lao Động</a>
+                    </p>
                 ) : null}
 
                 <Link to="/">
@@ -560,8 +569,8 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
                         isSaved={user !== null && isSaved}
                         onToggleSave={handleToggleSave}
                         onFontSizeChange={handleFontSizeChange}
-                        onListen={listenControl.onClick}
-                        onAudioSettings={() => setIsAudioSettingsOpen((open) => !open)}
+                        onListen={article.contentHtml ? listenControl.onClick : undefined}
+                        onAudioSettings={article.contentHtml ? () => setIsAudioSettingsOpen((open) => !open) : undefined}
                         audioSettings={isAudioSettingsOpen && (
                             <>
                                 <strong>Cài đặt đọc bài</strong>
@@ -621,6 +630,14 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
                     {markMessage}
                 </div>
 
+                {article.isVideo && (
+                    <div className="article-page__video">
+                        {article.videoUrl && (
+                            <video src={article.videoUrl} controls playsInline preload="metadata" aria-label={article.title} />
+                        )}
+                        <a href={sourceUrl}>Xem video trên Lao Động</a>
+                    </div>
+                )}
                 <div
                     className="article-page__content"
                     ref={articleContentRef}
@@ -641,10 +658,10 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
             </article>
 
             <div className="article-sidebar">
-                <ArticleAiAssistant
+                {article.contentHtml && <ArticleAiAssistant
                     title={article.title}
                     contentHtml={article.contentHtml}
-                />
+                />}
                 <ArticleRelatedNews sourceUrl={sourceUrl} />
             </div>
         </div>
