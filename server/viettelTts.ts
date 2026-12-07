@@ -1,61 +1,47 @@
-import type { IncomingMessage, ServerResponse } from 'node:http'
+import { readBody, sendJson } from './http.ts'
 import { ARTICLE_AUDIO_VOICES, DEFAULT_ARTICLE_AUDIO_VOICE } from '../src/constants/articleAudioVoices.ts'
 
 const speeds = [0.8, 1, 1.2]
 
-function sendError(res: ServerResponse, status: number, message: string) {
-    res.statusCode = status
-    res.setHeader('Content-Type', 'application/json; charset=utf-8')
-    res.end(JSON.stringify({ message }))
+function sendError(status: number, message: string) {
+    return sendJson(status, { message })
 }
 
 export async function handleViettelTtsRequest(
-    req: IncomingMessage,
-    res: ServerResponse,
+    req: Request,
     token?: string,
 ) {
     if (req.method !== 'POST') {
-        res.setHeader('Allow', 'POST')
-        return sendError(res, 405, 'Hãy gửi yêu cầu bằng POST.')
+        return Response.json({ message: 'Hãy gửi yêu cầu bằng POST.' }, { status: 405, headers: { Allow: 'POST' } })
     }
 
     if (!token) {
-        return sendError(res, 503, 'Máy chủ chưa cấu hình VIETTEL_AI_TOKEN.')
+        return sendError(503, 'Máy chủ chưa cấu hình VIETTEL_AI_TOKEN.')
     }
 
-    let body = ''
     let input: { text?: unknown; voice?: unknown; speed?: unknown }
 
     try {
-        req.setEncoding('utf8')
-
-        for await (const chunk of req.iterator({ destroyOnReturn: false })) {
-            body += chunk
-
-            if (body.length > 16_000) {
-                req.resume()
-                return sendError(res, 413, 'Dữ liệu gửi lên quá lớn.')
-            }
-        }
-
-        input = JSON.parse(body) ?? {}
+        const body = await readBody(req, 16_000)
+        if (!body) return sendError(413, 'Dữ liệu gửi lên quá lớn.')
+        input = JSON.parse(body.toString('utf8')) ?? {}
     } catch {
-        return sendError(res, 400, 'Dữ liệu gửi lên phải là JSON.')
+        return sendError(400, 'Dữ liệu gửi lên phải là JSON.')
     }
 
     const { text, speed = 1 } = input
     const voice = input.voice ?? DEFAULT_ARTICLE_AUDIO_VOICE
 
     if (typeof text !== 'string' || !text.trim() || text.trim().length > 3000) {
-        return sendError(res, 400, 'Đoạn cần đọc phải có từ 1 đến 3.000 ký tự.')
+        return sendError(400, 'Đoạn cần đọc phải có từ 1 đến 3.000 ký tự.')
     }
 
     if (!ARTICLE_AUDIO_VOICES.some(({ id }) => id === voice)) {
-        return sendError(res, 400, 'Giọng đọc không hợp lệ.')
+        return sendError(400, 'Giọng đọc không hợp lệ.')
     }
 
     if (typeof speed !== 'number' || !speeds.includes(speed)) {
-        return sendError(res, 400, 'Tốc độ đọc không hợp lệ.')
+        return sendError(400, 'Tốc độ đọc không hợp lệ.')
     }
 
     try {
@@ -74,19 +60,18 @@ export async function handleViettelTtsRequest(
         })
 
         if (!audio.ok) {
-            return sendError(res, 502, `Viettel AI trả lỗi HTTP ${audio.status}.`)
+            return sendError(502, `Viettel AI trả lỗi HTTP ${audio.status}.`)
         }
 
         const contentType = audio.headers.get('Content-Type') ?? ''
         if (!contentType.startsWith('audio/') && !contentType.startsWith('application/octet-stream')) {
-            return sendError(res, 502, 'Viettel AI chưa trả về dữ liệu âm thanh.')
+            return sendError(502, 'Viettel AI chưa trả về dữ liệu âm thanh.')
         }
 
-        const mp3 = Buffer.from(await audio.arrayBuffer())
-        res.setHeader('Content-Type', 'audio/mpeg')
-        res.setHeader('Cache-Control', 'no-store')
-        res.end(mp3)
+        return new Response(audio.body, {
+            headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' }
+        })
     } catch {
-        sendError(res, 502, 'Không nhận được âm thanh từ Viettel AI.')
+        return sendError(502, 'Không nhận được âm thanh từ Viettel AI.')
     }
 }

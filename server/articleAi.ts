@@ -1,5 +1,4 @@
-
-import type { IncomingMessage, ServerResponse } from 'node:http'
+import { readBody, sendJson } from './http.ts'
 
 type ChatMessage = {
     role: 'user' | 'assistant'
@@ -23,43 +22,6 @@ type GeminiResponse = {
             }[]
         }
     }[]
-}
-
-function sendJson(
-    response: ServerResponse,
-    status: number,
-    data: object
-) {
-    response.statusCode = status
-    response.setHeader(
-        'Content-Type',
-        'application/json; charset=utf-8'
-    )
-    response.setHeader('Cache-Control', 'no-store')
-    response.end(JSON.stringify(data))
-}
-
-async function readBody(request: IncomingMessage): Promise<unknown> {
-    const chunks: Buffer[] = []
-    let totalBytes = 0
-
-    for await (const chunk of request) {
-        const buffer = Buffer.isBuffer(chunk)
-            ? chunk
-            : Buffer.from(chunk)
-
-        totalBytes = totalBytes + buffer.length
-
-        if (totalBytes > 80000) {
-            throw new Error('Dữ liệu gửi lên quá lớn')
-        }
-
-        chunks.push(buffer)
-    }
-
-    const text = Buffer.concat(chunks).toString('utf8')
-
-    return JSON.parse(text)
 }
 
 function isValidRequest(value: unknown): value is ArticleAiRequest {
@@ -154,42 +116,36 @@ function isValidRequest(value: unknown): value is ArticleAiRequest {
 }
 
 export async function handleArticleAiRequest(
-    request: IncomingMessage,
-    response: ServerResponse,
+    request: Request,
     apiKey: string | undefined,
     model: string | undefined
-): Promise<void> {
+): Promise<Response> {
     if (request.method !== 'POST') {
-        response.setHeader('Allow', 'POST')
-        sendJson(response, 405, {
-            message: 'Chỉ hỗ trợ phương thức POST.'
-        })
-        return
+
+        return Response.json({ message: 'Chỉ hỗ trợ phương thức POST.' }, { status: 405, headers: { Allow: 'POST' } })
     }
 
     if (!apiKey) {
-        sendJson(response, 503, {
+        return sendJson(503, {
             message: 'Chưa cấu hình GEMINI_API_KEY trong file .env.'
         })
-        return
     }
 
     let requestData: unknown
 
     try {
-        requestData = await readBody(request)
+        const body = await readBody(request, 80_000)
+        requestData = JSON.parse(body?.toString('utf8') ?? '')
     } catch {
-        sendJson(response, 400, {
+        return sendJson(400, {
             message: 'Dữ liệu gửi lên không hợp lệ.'
         })
-        return
     }
 
     if (!isValidRequest(requestData)) {
-        sendJson(response, 400, {
+        return sendJson(400, {
             message: 'Nội dung bài báo hoặc câu hỏi không hợp lệ.'
         })
-        return
     }
 
     const historyText = (requestData.history ?? [])
@@ -278,17 +234,19 @@ export async function handleArticleAiRequest(
         )
 
         if (!apiResponse.ok) {
-            if (apiResponse.status === 429) {
-                sendJson(response, 429, {
-                    message: 'Gemini đã hết lượt yêu cầu tạm thời.'
-                })
-                return
+            if (apiResponse.status === 503) {
+                return sendJson(503, { message: 'Gemini đang quá tải. Vui lòng thử lại sau.' })
             }
 
-            sendJson(response, 502, {
+            if (apiResponse.status === 429) {
+                return sendJson(429, {
+                    message: 'Gemini đã hết lượt yêu cầu tạm thời.'
+                })
+            }
+
+            return sendJson(502, {
                 message: 'Không gọi được Gemini. Kiểm tra API key, model và quota.'
             })
-            return
         }
 
         const result = await apiResponse.json() as GeminiResponse
@@ -300,53 +258,47 @@ export async function handleArticleAiRequest(
             .trim()
 
         if (!answer) {
-            sendJson(response, 502, {
+            return sendJson(502, {
                 message: 'Gemini không trả về nội dung trả lời.'
             })
-            return
         }
 
-        sendJson(response, 200, {
+        return sendJson(200, {
             answer: answer
         })
     } catch {
-        sendJson(response, 504, {
+        return sendJson(504, {
             message: 'Không kết nối được Gemini hoặc hết thời gian chờ.'
         })
     }
 }
 
 export async function handleSearchKeywordRequest(
-    request: IncomingMessage,
-    response: ServerResponse,
+    request: Request,
     apiKey: string | undefined,
     model: string | undefined
-): Promise<void> {
+): Promise<Response> {
     if (request.method !== 'POST') {
-        response.setHeader('Allow', 'POST')
 
-        sendJson(response, 405, {
-            message: 'Chỉ hỗ trợ phương thức POST.'
-        })
-        return
+
+        return Response.json({ message: 'Chỉ hỗ trợ phương thức POST.' }, { status: 405, headers: { Allow: 'POST' } })
     }
 
     if (!apiKey) {
-        sendJson(response, 503, {
+        return sendJson(503, {
             message: 'Chưa cấu hình GEMINI_API_KEY.'
         })
-        return
     }
 
     let requestData: unknown
 
     try {
-        requestData = await readBody(request)
+        const body = await readBody(request, 80_000)
+        requestData = JSON.parse(body?.toString('utf8') ?? '')
     } catch {
-        sendJson(response, 400, {
+        return sendJson(400, {
             message: 'Dữ liệu gửi lên không hợp lệ.'
         })
-        return
     }
 
     if (
@@ -355,19 +307,17 @@ export async function handleSearchKeywordRequest(
         !('text' in requestData) ||
         typeof requestData.text !== 'string'
     ) {
-        sendJson(response, 400, {
+        return sendJson(400, {
             message: 'Nội dung tìm kiếm không hợp lệ.'
         })
-        return
     }
 
     const searchText = requestData.text.trim()
 
     if (searchText === '' || searchText.length > 500) {
-        sendJson(response, 400, {
+        return sendJson(400, {
             message: 'Nội dung tìm kiếm phải từ 1 đến 500 ký tự.'
         })
-        return
     }
 
     let modelName = 'gemini-3.5-flash-lite'
@@ -428,17 +378,19 @@ export async function handleSearchKeywordRequest(
         )
 
         if (!apiResponse.ok) {
-            if (apiResponse.status === 429) {
-                sendJson(response, 429, {
-                    message: 'Gemini đã hết lượt yêu cầu tạm thời.'
-                })
-                return
+            if (apiResponse.status === 503) {
+                return sendJson(503, { message: 'Gemini đang quá tải. Vui lòng thử lại sau.' })
             }
 
-            sendJson(response, 502, {
+            if (apiResponse.status === 429) {
+                return sendJson(429, {
+                    message: 'Gemini đã hết lượt yêu cầu tạm thời.'
+                })
+            }
+
+            return sendJson(502, {
                 message: 'Không thể gọi Gemini để xử lý từ khóa.'
             })
-            return
         }
 
         const result = await apiResponse.json() as GeminiResponse
@@ -450,13 +402,12 @@ export async function handleSearchKeywordRequest(
             .trim()
 
         if (!keyword || keyword.length > 150 || /[\r\n]/.test(keyword)) {
-            sendJson(response, 502, {
+            return sendJson(502, {
                 message: 'Gemini không trả về từ khóa hợp lệ.'
             })
-            return
         }
 
-        sendJson(response, 200, {
+        return sendJson(200, {
             keyword: keyword
         })
     } catch (error) {
@@ -468,7 +419,7 @@ export async function handleSearchKeywordRequest(
             console.error('Nguyên nhân gốc:', error.cause)
         }
 
-        sendJson(response, 504, {
+        return sendJson(504, {
             message: 'Không thể kết nối Gemini để xử lý từ khóa.'
         })
     }

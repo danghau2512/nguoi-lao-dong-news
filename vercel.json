@@ -1,0 +1,13 @@
+{
+  "framework": "vite",
+  "rewrites": [
+    {
+      "source": "/api/laodong/rss/:slug.rss",
+      "destination": "/api/rss?slug=:slug"
+    },
+    {
+      "source": "/:page(bai-viet|chuyen-muc|tim-kiem|ca-nhan|dang-nhap|dang-ky)/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}
