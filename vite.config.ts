@@ -361,6 +361,7 @@ const viettelSttProxy: Plugin = {
     email: string
     salt: string
     passwordHash: string
+    avatar?: string
   }
 
   function createDemoUser(
@@ -374,8 +375,11 @@ const viettelSttProxy: Plugin = {
   return { id, name, email, salt, passwordHash }
 }
 
+const demoAvatar = '/image/logo_nlu.webp'
+
 const fakeAuthApi: Plugin = {
   name: 'fake-auth-api',
+
 
   configureServer(server) {
     const usersFile = resolve(server.config.root, 'server/data/users.json')
@@ -395,7 +399,10 @@ const fakeAuthApi: Plugin = {
 
     if (!existsSync(usersFile)) {
       saveUsers([
-        createDemoUser(1, '3ae test', '3aetest@example.com', 'Test1234'),
+        {
+          ...createDemoUser(1, 'Test', '3aetest@gmail.com', '12345678'),
+          avatar: demoAvatar,
+        },
       ])
     }
 
@@ -500,6 +507,8 @@ const fakeAuthApi: Plugin = {
           id: existingUser.id,
           name: existingUser.name,
           email: existingUser.email,
+          avatar: existingUser.avatar
+              ?? (existingUser.id === 1 ? demoAvatar : undefined),
         })
       } catch (error) {
         console.error('Lỗi xử lý users.json:', error)

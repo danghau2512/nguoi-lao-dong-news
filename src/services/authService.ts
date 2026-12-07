@@ -2,6 +2,7 @@ export type AuthUser = {
     id: number
     name: string
     email: string
+    avatar?: string
 }
 
 export async function login(email: string, password: string): Promise<AuthUser> {
