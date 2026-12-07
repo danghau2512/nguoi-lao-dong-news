@@ -1,12 +1,13 @@
-
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
     Link,
     useLocation,
     useSearchParams
 } from 'react-router-dom'
-import type { NewsArticle } from '../types/news'
-import { useCategoryNews } from '../hooks/useCategoryNews'
+import { useDispatch, useSelector } from 'react-redux'
+import { rssFeeds } from '../constants/rssFeeds'
+import { fetchNewsByCategory } from '../store/newsSlice'
+import type { AppDispatch, RootState } from '../store/store'
 import { searchArticles } from '../services/newsService'
 import NewsCard from '../components/NewsCard'
 import NewsStatus from '../components/NewsStatus'
@@ -25,77 +26,41 @@ export default function SearchPage() {
         aiFailed?: boolean
     } | null
 
-    const thoiSu = useCategoryNews('thoi-su')
-    const kinhDoanh = useCategoryNews('kinh-doanh')
+    const searchKeyword = searchParams.get('q')?.trim() ?? ''
+    const dispatch = useDispatch<AppDispatch>()
+    const byCategory = useSelector((state: RootState) => state.news.byCategory)
+    const failedFeeds = rssFeeds.filter(feed => byCategory[feed.categorySlug]?.status === 'failed')
+    const isLoading = rssFeeds.some(feed => {
+        const status = byCategory[feed.categorySlug]?.status
+        return !status || status === 'idle' || status === 'loading'
+    })
 
-    const articles: NewsArticle[] = [
-        ...thoiSu.articles,
-        ...kinhDoanh.articles
-    ]
-
-    let isLoading = false
-
-    if (
-        thoiSu.status === 'idle' ||
-        thoiSu.status === 'loading' ||
-        kinhDoanh.status === 'idle' ||
-        kinhDoanh.status === 'loading'
-    ) {
-        isLoading = true
-    }
-
-    let bothFailed = false
-
-    if (
-        thoiSu.status === 'failed' &&
-        kinhDoanh.status === 'failed'
-    ) {
-        bothFailed = true
-    }
-
-    let hasOneFailed = false
-    let failedFeedName = ''
-
-    if (
-        thoiSu.status === 'failed' &&
-        kinhDoanh.status !== 'failed'
-    ) {
-        hasOneFailed = true
-        failedFeedName = 'Thời sự'
-    } else if (
-        kinhDoanh.status === 'failed' &&
-        thoiSu.status !== 'failed'
-    ) {
-        hasOneFailed = true
-        failedFeedName = 'Kinh doanh'
-    }
+    useEffect(() => {
+        if (!searchKeyword) return
+        const pending = rssFeeds.filter(feed => byCategory[feed.categorySlug]?.status === 'loading').length
+        const idle = rssFeeds.filter(feed => {
+            const status = byCategory[feed.categorySlug]?.status
+            return !status || status === 'idle'
+        })
+        for (const feed of idle.slice(0, Math.max(0, 4 - pending))) {
+            void dispatch(fetchNewsByCategory(feed.categorySlug))
+        }
+    }, [byCategory, dispatch, searchKeyword])
 
     function handleRetry() {
-        if (thoiSu.status === 'failed') {
-            thoiSu.retry()
+        for (const feed of failedFeeds) {
+            void dispatch(fetchNewsByCategory(feed.categorySlug))
         }
-
-        if (kinhDoanh.status === 'failed') {
-            kinhDoanh.retry()
-        }
-    }
-
-    const queryValue = searchParams.get('q')
-
-    let searchKeyword = ''
-
-    if (queryValue !== null) {
-        searchKeyword = queryValue.trim()
     }
 
     useEffect(() => {
         setCurrentPage(1)
     }, [searchKeyword])
 
-    const searchResults = searchArticles(
-        articles,
-        searchKeyword
-    )
+    const searchResults = useMemo(() => {
+        const articles = rssFeeds.flatMap(feed => byCategory[feed.categorySlug]?.articles ?? [])
+        return searchArticles(articles, searchKeyword, voiceInfo?.voiceTranscript)
+    }, [byCategory, searchKeyword, voiceInfo?.voiceTranscript])
 
     const totalPages = Math.ceil(
         searchResults.length / PAGE_SIZE
@@ -186,13 +151,13 @@ export default function SearchPage() {
                             trên Header hoặc Footer.
                         </p>
                     </div>
-                ) : isLoading === true ? (
+                ) : isLoading && searchResults.length === 0 ? (
                     <NewsStatus type="loading" />
-                ) : bothFailed === true ? (
+                ) : failedFeeds.length === rssFeeds.length && !searchResults.length ? (
                     <div className="search-page-error">
                         <NewsStatus
                             type="error"
-                            message="Không thể tải dữ liệu từ cả hai nguồn RSS."
+                            message="Không thể tải dữ liệu từ các nguồn RSS."
                         />
 
                         <div className="search-page-retry">
@@ -212,7 +177,7 @@ export default function SearchPage() {
                     </div>
                 ) : (
                     <>
-                        {hasOneFailed === true ? (
+                        {failedFeeds.length > 0 ? (
                             <div
                                 className="search-page-warning"
                                 role="alert"
@@ -225,7 +190,7 @@ export default function SearchPage() {
 
                                     <div>
                                         <h2>
-                                            Không thể tải RSS {failedFeedName}
+                                            Không thể tải {failedFeeds.length} nguồn RSS
                                         </h2>
 
                                         <p>
@@ -252,7 +217,7 @@ export default function SearchPage() {
                         ) : null}
 
                         <p className="search-page-count">
-                            Tìm thấy {searchResults.length} bài viết
+                            {isLoading ? 'Đang tìm thêm… Đã tìm thấy' : 'Tìm thấy'} {searchResults.length} bài viết
                             phù hợp với từ khóa
                             <strong> "{searchKeyword}"</strong>
 
