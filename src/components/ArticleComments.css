@@ -108,8 +108,15 @@
     background: var(--theme-surface);
     color: var(--theme-muted);
     font-weight: 600;
+    overflow: hidden;
 }
 
+.article-comments__avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 .article-comments__body {
     min-width: 0;
     overflow-wrap: anywhere;
