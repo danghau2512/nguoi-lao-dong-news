@@ -124,3 +124,40 @@
         border-left: 0;
     }
 }
+
+.article-sharing {
+    margin-inline-start: auto;
+    max-width: 100%;
+}
+.article-sharing .fa-brands {
+    font-size: 17px;
+}
+@media (max-width: 600px) {
+    .article-sharing {
+        flex-basis: 100%;
+    }
+}
+.article-sharing .article-toolbar__actions > :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--theme-border);
+    border-radius: 2px;
+    background: var(--theme-bg);
+    color: var(--theme-text);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.article-sharing .article-toolbar__actions > :is(a, button):hover {
+    background: var(--theme-surface);
+}
+.article-sharing [role="status"]:not(:empty) {
+    margin-top: 8px;
+}
+.article-sharing input {
+    width: 100%;
+}

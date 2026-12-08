@@ -3,9 +3,12 @@ import {
     Bookmark, CalendarDays, Clock, MessageCircle,
     Printer, Settings, User, Volume2,
 } from 'lucide-react'
+import ArticleSharing, { ArticleViews } from './ArticleSharing'
 import './ArticleToolbar.css'
 
 type ArticleToolbarProps = {
+    sourceUrl: string
+    title: string
     author?: string
     publishedAt?: string
     readingMinutes?: number
@@ -29,7 +32,7 @@ const fontSizes = [
 ]
 
 export default function ArticleToolbar({
-    author, publishedAt, readingMinutes, isSaved = false, onListen, onAudioSettings, audioSettings,
+    sourceUrl, title, author, publishedAt, readingMinutes, isSaved = false, onListen, onAudioSettings, audioSettings,
     onToggleSave, onFeedback, onPrint, onFontSizeChange, listenLabel = 'Đọc bài', onStopListening,
 }: ArticleToolbarProps) {
     const publishedLabel = publishedAt
@@ -51,6 +54,7 @@ export default function ArticleToolbar({
                 {readingMinutes !== undefined && (
                     <span><Clock size={16} aria-hidden="true" /> {readingMinutes} phút đọc</span>
                 )}
+                <ArticleViews sourceUrl={sourceUrl} />
             </div>
 
             <div className="article-toolbar__actions" role="group" aria-label="Công cụ bài viết">
@@ -108,6 +112,7 @@ export default function ArticleToolbar({
                         </button>
                     ))}
                 </div>
+                <ArticleSharing sourceUrl={sourceUrl} title={title} />
             </div>
         </div>
     )
