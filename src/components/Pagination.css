@@ -21,18 +21,14 @@
     cursor: pointer;
 }
 
-.news-pagination button:hover:not(:disabled) {
+.news-pagination button:hover:not(:disabled):not(.news-pagination-active) {
     border-color: var(--theme-accent);
     color: var(--theme-accent);
 }
 
 .news-pagination .news-pagination-active {
-    background-color: var(--theme-accent);
-    border-color: var(--theme-accent);
-    color: #fff;
-}
-
-.news-pagination .news-pagination-active:hover {
+    background-color: #c92833;
+    border-color: #c92833;
     color: #fff;
 }
 

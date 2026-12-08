@@ -11,6 +11,7 @@
   --theme-border: #ddd;
   --theme-link: #075b93;
   --theme-accent: #c92833;
+  --theme-on-accent: #fff;
 
   color: var(--theme-text);
   background-color: var(--theme-bg);
@@ -28,6 +29,7 @@
   --theme-border: #494e53;
   --theme-link: #90cbff;
   --theme-accent: #ff939b;
+  --theme-on-accent: #181a1b;
 
   color-scheme: dark;
 }
