@@ -1,6 +1,7 @@
 import type { NewsArticle } from '../types/news'
 import { fetchArticleHtml } from './articleService'
-import { readArticleVideoUrl, readHttpsUrl, readPublisherMedia } from './articleMedia'
+import { readArticleVideoUrl } from './articleMedia'
+import { readHttpsUrl, readPublisherMedia } from './publisherUrls'
 
 const SOURCE_ORIGIN = 'https://laodong.vn'
 const POPULAR_LIMIT = 5

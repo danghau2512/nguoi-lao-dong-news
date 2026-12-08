@@ -32,17 +32,16 @@ export function ArticleViews({ sourceUrl }: { sourceUrl: string }) {
 export default function ArticleSharing({ sourceUrl, title }: { sourceUrl: string, title: string }) {
     const shareUrl = new URL(window.location.pathname, window.location.origin)
     shareUrl.searchParams.set('url', sourceUrl)
-    const link = import.meta.env.DEV ? sourceUrl : shareUrl.href
     const [message, setMessage] = useState('')
     const [manualCopy, setManualCopy] = useState('')
 
-    async function copyLink(value: string) {
+    async function copyLink() {
         try {
-            await navigator.clipboard.writeText(value)
+            await navigator.clipboard.writeText(shareUrl.href)
             setManualCopy('')
             setMessage('Đã sao chép liên kết bài viết.')
         } catch {
-            setManualCopy(value)
+            setManualCopy(shareUrl.href)
             setMessage('Chọn và sao chép liên kết bên dưới.')
         }
     }
@@ -51,9 +50,9 @@ export default function ArticleSharing({ sourceUrl, title }: { sourceUrl: string
         <div className="article-sharing" role="group" aria-label={`Chia sẻ bài: ${title}`}>
             <div className="article-toolbar__actions">
                 <span>Chia sẻ:</span>
-                <a href={'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(sourceUrl)}
+                <a href={'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl.href)}
                    target="_blank" rel="noopener noreferrer"><i className="fa-brands fa-facebook" aria-hidden="true" /> Facebook</a>
-                <button type="button" onClick={() => copyLink(link)}><Link2 size={16} aria-hidden="true" /> Copy link</button>
+                <button type="button" onClick={copyLink}><Link2 size={16} aria-hidden="true" /> Copy link</button>
             </div>
             <div role="status">{message}</div>
             {manualCopy && <input aria-label="Liên kết bài viết" value={manualCopy} readOnly onFocus={event => event.target.select()} />}

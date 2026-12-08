@@ -6,6 +6,17 @@
       "destination": "/api/rss?slug=:slug"
     },
     {
+      "source": "/bai-viet/:articleId",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|meta-externalagent|meta-externalfetcher).*"
+        }
+      ],
+      "destination": "/api/article-share?articleId=:articleId"
+    },
+    {
       "source": "/:page(bai-viet|chuyen-muc|tim-kiem|ca-nhan|dang-nhap|dang-ky)/:path*",
       "destination": "/index.html"
     }
