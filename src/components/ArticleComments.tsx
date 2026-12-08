@@ -65,6 +65,7 @@ export default function ArticleComments({ sourceUrl }: { sourceUrl: string }) {
         const comment: ArticleComment = {
             id: crypto.randomUUID(),
             author: displayAuthor,
+            avatar: isAnonymous ? undefined : user?.avatar,
             content: text,
             createdAt: new Date().toISOString(),
         }
@@ -157,7 +158,11 @@ export default function ArticleComments({ sourceUrl }: { sourceUrl: string }) {
                     {comments.map((comment) => (
                         <li key={comment.id} className="article-comments__item">
                             <span className="article-comments__avatar" aria-hidden="true">
-                                {getCommentAvatar(comment.author)}
+                                {comment.avatar ? (
+                                    <img src={comment.avatar} alt="" />
+                                ) : (
+                                    getCommentAvatar(comment.author)
+                                )}
                             </span>
 
                             <div className="article-comments__body">
