@@ -5,6 +5,7 @@ export interface ArticleComment {
     author: string
     content: string
     createdAt: string
+    avatar?: string
 }
 
 interface CommentsState {

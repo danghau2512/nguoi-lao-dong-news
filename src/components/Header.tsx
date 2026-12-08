@@ -332,7 +332,11 @@ export default function Header() {
                                 {user ? (
                                     <>
                                         <span className="news-header-avatar" aria-hidden="true">
-                                            {getAvatarLetter(user.name)}
+                                            {user.avatar ? (
+                                                <img src={user.avatar} alt="" />
+                                            ) : (
+                                                getAvatarLetter(user.name)
+                                            )}
                                         </span>
 
                                         <span className="news-header-username">
