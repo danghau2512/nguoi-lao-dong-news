@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { serveArticle } from './server/article.ts'
 import { serveRequest } from './server/viteRequest.ts'
+import { countArticleView, incrementRedisView } from './server/articleViews.ts'
 import { readRss } from './server/rss.ts'
 import {
   handleArticleAiRequest,
@@ -58,10 +59,20 @@ const laodongRssProxy: Plugin = {
 const newsApi: Plugin = {
   name: 'news-api',
   configureServer(server) {
+    const localViews = new Map<string, number>()
     const env = loadEnv(server.config.mode, server.config.root, '')
     server.middlewares.use((req, res, next) => {
       const { pathname } = new URL(req.url ?? '/', 'http://localhost')
       switch (pathname) {
+        case '/api/article-views':
+          return serveRequest(req, res, request => countArticleView(request, async id => {
+            if (env.UPSTASH_REDIS_REST_URL || env.UPSTASH_REDIS_REST_TOKEN) {
+              return incrementRedisView(id, env.UPSTASH_REDIS_REST_URL, env.UPSTASH_REDIS_REST_TOKEN)
+            }
+            const count = (localViews.get(id) ?? 0) + 1
+            localViews.set(id, count)
+            return count
+          }))
         case '/api/laodong/article':
           return serveArticle(req, res)
         case '/api/laodong/doc-nhieu':
