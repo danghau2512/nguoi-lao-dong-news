@@ -1,4 +1,3 @@
-
 import Fuse from 'fuse.js'
 import type { NewsArticle } from '../types/news.ts'
 
@@ -20,7 +19,8 @@ function containsPhrase(text: string, query: string): boolean {
 
 export function searchArticles(
     articles: NewsArticle[],
-    keyword: string
+    keyword: string,
+    transcript?: string
 ): NewsArticle[] {
     const query = normalizeSearchText(keyword)
 
@@ -72,7 +72,21 @@ export function searchArticles(
 
     const uniqueResults = new Map<string, NewsArticle>()
 
+    const spokenTitle = normalizeSearchText(transcript ?? '')
+    const spokenWords = [...new Set(spokenTitle.split(' ').filter(Boolean))]
+    const voiceResults = spokenTitle ? searchData.map(item => {
+        if (item.title === spokenTitle) return { item, score: 3 }
+        if (containsPhrase(item.title, spokenTitle)) return { item, score: 2 }
+        const titleWords = new Set(item.title.split(' '))
+        const hits = spokenWords.filter(word => titleWords.has(word)).length
+        const coverage = hits / spokenWords.length
+        return { item, score: hits >= 3 && coverage >= 0.7 ? coverage : 0 }
+    }).filter(match => match.score > 0)
+        .sort((first, second) => second.score - first.score)
+        .map(match => match.item) : []
+
     const exactResults = [
+        ...voiceResults,
         ...exactTitleResults,
         ...categoryResults,
         ...exactDescriptionResults
@@ -87,7 +101,7 @@ export function searchArticles(
         }
     }
 
-    if (uniqueResults.size > 0) {
+    if (exactTitleResults.length || categoryResults.length || exactDescriptionResults.length) {
         return Array.from(uniqueResults.values())
     }
 
@@ -96,7 +110,7 @@ export function searchArticles(
     })
 
     if (!hasLongKeyword) {
-        return []
+        return Array.from(uniqueResults.values())
     }
 
     const allKeywordResults = searchData.filter((item) => {

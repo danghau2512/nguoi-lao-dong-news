@@ -1,0 +1,8 @@
+.env
+.env.*
+server/data/users.json
+.idea/
+public/data/news.json
+src/services/fakeNewsApi.ts
+dist/
+.vercel/

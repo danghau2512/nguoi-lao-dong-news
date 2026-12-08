@@ -561,6 +561,8 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
                     ) : null}
 
                     <ArticleToolbar
+                        sourceUrl={sourceUrl}
+                        title={article.title}
                         onFeedback={focusCommentInput}
                         onPrint={handlePrint}
                         author={article.author}
@@ -604,6 +606,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
                         )}
                         listenLabel={listenControl.label}
                     />
+
                     {audioError && <p role="alert">{audioError}</p>}
                 </header>
 
