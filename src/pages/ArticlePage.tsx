@@ -19,6 +19,7 @@ import ArticleComments from '../components/ArticleComments'
 import ArticleAiAssistant from '../components/ArticleAiAssistant'
 import ArticleLoading from '../components/ArticleLoading'
 import ArticleRelatedNews from '../components/ArticleRelatedNews'
+import RecentlyRead from '../components/RecentlyRead'
 
 import {
     ARTICLE_AUDIO_VOICES,
@@ -666,6 +667,7 @@ function ArticleDetailView({ sourceUrl, shouldResume}: {
                     contentHtml={article.contentHtml}
                 />}
                 <ArticleRelatedNews sourceUrl={sourceUrl} />
+                <RecentlyRead userId={userId} sourceUrl={sourceUrl} />
             </div>
         </div>
     )
