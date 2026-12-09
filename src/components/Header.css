@@ -591,8 +591,8 @@
 
 
 .news-header-voice-message.is-error {
-    color: #c92833;
-    border-color: #c92833;
+    color: var(--theme-accent);
+    border-color: var(--theme-accent);
 }
 
 

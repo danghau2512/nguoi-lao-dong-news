@@ -13,7 +13,7 @@
     padding: 11px 16px;
     border: 1px solid var(--theme-accent);
     border-radius: 6px;
-    background-color: var(--theme-accent);
+    background-color: #c92833;
     color: #fff;
     font: inherit;
     font-weight: 600;
@@ -107,7 +107,7 @@
 
 .article-ai-error {
     margin: 12px 0;
-    color: #c92833;
+    color: var(--theme-accent);
     font-size: 14px;
 }
 
@@ -132,7 +132,7 @@
     width: 46px;
     border: 0;
     border-radius: 6px;
-    background-color: var(--theme-accent);
+    background-color: #c92833;
     color: #fff;
     cursor: pointer;
 }
